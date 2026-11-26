@@ -85,7 +85,7 @@ describe('getMinutaDocumentValidationError', () => {
 
   it('rejects a file over the size limit', () => {
     expect(getMinutaDocumentValidationError({ name: 'apuracao.pdf', type: 'application/pdf', size: MINUTA_DOCUMENT_MAX_SIZE_BYTES + 1 }))
-      .toBe('O arquivo ultrapassa o limite de 100 MB.')
+      .toBe('O arquivo ultrapassa o limite de 50 MB.')
   })
 
   it('rejects an empty file', () => {

@@ -1,6 +1,6 @@
 # PDFs de apoio à minuta de ata
 
-A tela de minuta aceita PDFs de até **100 MB por arquivo e 100 MB no total por ata**. O cálculo usa 1 MB = 1.048.576 bytes, como os demais limites dessa tela.
+A tela de minuta aceita PDFs de até **50 MB por arquivo e 50 MB no total por ata**. O cálculo usa 1 MB = 1.048.576 bytes, como os demais limites dessa tela. O teto vem do [limite global de upload do Supabase](https://supabase.com/docs/guides/storage/uploads/file-limits) no plano Free (50 MB). Nenhum bucket pode ultrapassá-lo.
 
 Os originais permanecem no bucket privado `ata-minuta-documents`. O navegador envia diretamente ao Storage usando uma autorização temporária. A recuperação alternativa pelo servidor continua restrita a 4 MB por causa do limite de corpo da função.
 
@@ -12,13 +12,13 @@ A geração final recebe somente evidências concluídas de todos os PDFs. Uma r
 
 ## Publicação
 
-Aplicar a migração `20261116123330_increase_minuta_pdf_limit_to_100mb.sql` junto à publicação do aplicativo. Ela aumenta o limite do bucket para **104.857.600 bytes** sem alterar o acesso privado ou as políticas existentes.
+O bucket privado está configurado com 104.857.600 bytes (migração `20261116123330_increase_minuta_pdf_limit_to_100mb.sql`), mas o limite efetivo é o global do projeto: 50 MB no plano Free. Em 2026-11-26 um PDF de 67 MB foi recusado pelo Storage com "The object exceeded the maximum allowed size", e a tela voltou a 50 MB.
 
-Conferir em **Storage → Settings** que o limite global também permite pelo menos 104.857.600 bytes. O limite individual de um bucket não ultrapassa o [limite global do projeto Supabase](https://supabase.com/docs/guides/storage/uploads/file-limits); projetos no plano Free precisam de um plano que permita arquivos desse tamanho.
+Para aceitar arquivos maiores, primeiro mudar o projeto para um plano pago e aumentar o limite global em **Storage → Settings**. Só depois elevar `MINUTA_DOCUMENT_MAX_SIZE_MB`.
 
 ## Validação
 
-Os testes cobrem seleção de um arquivo de exatamente 100 MB, rejeição acima do limite e do total disponível, autorização de upload, confirmação idempotente, divisão de PDFs reais com ordem das páginas preservada e geração com evidências extraídas de conjuntos acima de 45 MB. Também verificam retomada após a janela da rota sem reenvio de partes, concorrência entre acompanhantes, recuperação de falhas temporárias de consulta e checkpoint, rejeição de respostas expiradas e preservação da minuta e das instruções. As chamadas à IA são simuladas nos testes automatizados. A correção de retomada usa a coluna JSON existente e não requer uma migração adicional.
+Os testes cobrem seleção de um arquivo de exatamente 50 MB, rejeição acima do limite e do total disponível, autorização de upload, confirmação idempotente, divisão de PDFs reais com ordem das páginas preservada e geração com evidências extraídas de conjuntos acima de 45 MB. Também verificam retomada após a janela da rota sem reenvio de partes, concorrência entre acompanhantes, recuperação de falhas temporárias de consulta e checkpoint, rejeição de respostas expiradas e preservação da minuta e das instruções. As chamadas à IA são simuladas nos testes automatizados. A correção de retomada usa a coluna JSON existente e não requer uma migração adicional.
 
 ```sh
 npm run test:run

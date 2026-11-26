@@ -1,4 +1,5 @@
-export const MINUTA_DOCUMENT_MAX_SIZE_MB = 100
+// Teto do limite global de upload do Supabase no plano Free; o bucket não o ultrapassa.
+export const MINUTA_DOCUMENT_MAX_SIZE_MB = 50
 export const MINUTA_DOCUMENT_MAX_SIZE_BYTES = MINUTA_DOCUMENT_MAX_SIZE_MB * 1024 * 1024
 export const MINUTA_DOCUMENT_TOTAL_MAX_SIZE_BYTES = MINUTA_DOCUMENT_MAX_SIZE_BYTES
 // O armazenamento aceita originais maiores que o orçamento de uma chamada visual.

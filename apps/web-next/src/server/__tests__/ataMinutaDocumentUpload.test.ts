@@ -145,13 +145,13 @@ describe('support PDF upload and generation budget', () => {
 
   afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals() })
 
-  it('prepares a signed direct upload for a PDF of exactly 100 MiB', async () => {
-    await expect(createMinutaDocumentUpload(auth, 'ata-1', { fileName: 'apuracao.pdf', sizeBytes: 104_857_600 })).resolves.toMatchObject({ token: 'upload-token' })
+  it('prepares a signed direct upload for a PDF of exactly 50 MiB', async () => {
+    await expect(createMinutaDocumentUpload(auth, 'ata-1', { fileName: 'apuracao.pdf', sizeBytes: 52_428_800 })).resolves.toMatchObject({ token: 'upload-token' })
   })
 
-  it('rejects a combined size above 100 MiB before creating an upload token', async () => {
+  it('rejects a combined size above 50 MiB before creating an upload token', async () => {
     state.documents = [existingDocument(25_000_000)]
-    await expect(createMinutaDocumentUpload(auth, 'ata-1', { fileName: 'apuracao.pdf', sizeBytes: 79_857_601 })).rejects.toThrow('limite total de 100 MB')
+    await expect(createMinutaDocumentUpload(auth, 'ata-1', { fileName: 'apuracao.pdf', sizeBytes: 27_428_801 })).rejects.toThrow('limite total de 50 MB')
     expect(state.signedPaths).toEqual([])
   })
 
@@ -164,8 +164,8 @@ describe('support PDF upload and generation budget', () => {
 
   it('checks the budget again at confirmation after another PDF was attached', async () => {
     state.documents = [existingDocument(25_000_000)]
-    storedFile(path, 80_000_000)
-    await expect(confirmMinutaDocumentUpload(auth, 'ata-1', { fileName: 'apuracao.pdf', kind: 'apuracao', sizeBytes: 80_000_000, storagePath: path })).rejects.toThrow('limite total de 100 MB')
+    storedFile(path, 30_000_000)
+    await expect(confirmMinutaDocumentUpload(auth, 'ata-1', { fileName: 'apuracao.pdf', kind: 'apuracao', sizeBytes: 30_000_000, storagePath: path })).rejects.toThrow('limite total de 50 MB')
     expect(state.documents).toHaveLength(1)
     expect(state.downloadedPaths).toEqual([])
   })
@@ -185,8 +185,8 @@ describe('support PDF upload and generation budget', () => {
   })
 
   it('rejects an oversized existing PDF set before downloads or changing the current minuta', async () => {
-    state.documents = [existingDocument(25_000_000), existingDocument(80_000_000, path)]
-    await expect(streamMinutaTurn(auth, 'ata-1', undefined).next()).rejects.toThrow('limite total de 100 MB')
+    state.documents = [existingDocument(25_000_000), existingDocument(30_000_000, path)]
+    await expect(streamMinutaTurn(auth, 'ata-1', undefined).next()).rejects.toThrow('limite total de 50 MB')
     expect(state.downloadedPaths).toEqual([])
     expect(state.changedTables).toEqual([])
   })
@@ -199,7 +199,7 @@ describe('support PDF upload and generation budget', () => {
     expect(state.changedTables).toEqual([])
   })
 
-  it.each([[60_000_000], [30_000_000, 30_000_000]])('generates a minuta from visual evidence when PDFs exceed the API budget: %j', async (...sizes) => {
+  it.each([[50_000_000], [25_000_000, 25_000_000]])('generates a minuta from visual evidence when PDFs exceed the API budget: %j', async (...sizes) => {
     vi.stubEnv('OPENAI_ATA_MINUTA_API_KEY', 'test-key')
     state.documents = sizes.map((size, index) => existingDocument(size, `ata-1/user-1/file-${index}.pdf`))
     for (const document of state.documents) storedFile(document.storage_path as string, document.size_bytes as number)
@@ -221,8 +221,8 @@ describe('support PDF upload and generation budget', () => {
 
   it('does not create a final version if analysis of a large document is incomplete', async () => {
     vi.stubEnv('OPENAI_ATA_MINUTA_API_KEY', 'test-key')
-    state.documents = [existingDocument(60_000_000, path)]
-    storedFile(path, 60_000_000)
+    state.documents = [existingDocument(50_000_000, path)]
+    storedFile(path, 50_000_000)
     vi.stubGlobal('fetch', async () => Response.json({ status: 'incomplete', output: [] }))
     const events = []
     for await (const event of streamMinutaTurn(auth, 'ata-1', undefined)) events.push(event)
@@ -284,7 +284,7 @@ describe('support PDF upload and generation budget', () => {
   })
 
   it('keeps repeated recovery idempotent even at the aggregate budget boundary', async () => {
-    state.documents = [existingDocument(104_857_589), { ...existingDocument(11, path), kind: 'apuracao', original_filename: 'apuracao.pdf' }]
+    state.documents = [existingDocument(52_428_789), { ...existingDocument(11, path), kind: 'apuracao', original_filename: 'apuracao.pdf' }]
     state.storedFiles.set(path, { size: pdfBytes.byteLength, arrayBuffer: async () => pdfBytes.slice().buffer })
     await expect(uploadMinutaDocument(auth, 'ata-1', recovery())).resolves.toMatchObject({ id: 'document-existing' })
     expect(state.documents).toHaveLength(2)
@@ -338,7 +338,7 @@ describe('support PDF upload and generation budget', () => {
   it('rejects a recovery above 4 MiB before storage access while leaving the direct limit unchanged', async () => {
     await expect(uploadMinutaDocument(auth, 'ata-1', { ...recovery(), bytes: new Uint8Array(4_194_305) })).rejects.toThrow('4 MB')
     expect(state.downloadedPaths).toEqual([])
-    await expect(createMinutaDocumentUpload(auth, 'ata-1', { fileName: 'apuracao.pdf', sizeBytes: 104_857_600 })).resolves.toMatchObject({ token: 'upload-token' })
+    await expect(createMinutaDocumentUpload(auth, 'ata-1', { fileName: 'apuracao.pdf', sizeBytes: 52_428_800 })).resolves.toMatchObject({ token: 'upload-token' })
   })
 
   it('allows an exact 4 MiB recovery', async () => {
@@ -353,7 +353,7 @@ describe('support PDF upload and generation budget', () => {
   })
 
   it('rejects a new recovery exceeding the aggregate budget before storage access', async () => {
-    state.documents = [existingDocument(104_857_595)]
+    state.documents = [existingDocument(52_428_795)]
     await expect(uploadMinutaDocument(auth, 'ata-1', recovery())).rejects.toThrow('limite total')
     expect(state.downloadedPaths).toEqual([])
     expect(state.uploads).toEqual([])

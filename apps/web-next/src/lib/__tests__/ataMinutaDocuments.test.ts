@@ -3,12 +3,12 @@ import { getMinutaDocumentValidationError } from '../ataMinuta'
 import { getMinutaDocumentsTotalSize, getMinutaDocumentsValidationError } from '../ataMinutaDocuments'
 
 describe('support PDF size validation', () => {
-  it.each([26_214_401, 35_000_000, 104_857_600])('accepts a valid PDF of %i bytes', (size) => {
+  it.each([26_214_401, 35_000_000, 52_428_800])('accepts a valid PDF of %i bytes', (size) => {
     expect(getMinutaDocumentValidationError({ name: 'apuracao.pdf', type: 'application/pdf', size })).toBeNull()
   })
 
-  it('rejects a PDF one byte above 100 MiB', () => {
-    expect(getMinutaDocumentValidationError({ name: 'apuracao.pdf', type: 'application/pdf', size: 104_857_601 })).toContain('100 MB')
+  it('rejects a PDF one byte above 50 MiB', () => {
+    expect(getMinutaDocumentValidationError({ name: 'apuracao.pdf', type: 'application/pdf', size: 52_428_801 })).toContain('50 MB')
   })
 
   it.each([Number.NaN, Number.POSITIVE_INFINITY, -1, 0.5])('rejects an invalid file size of %s', (size) => {
@@ -22,15 +22,15 @@ describe('combined support PDF budget', () => {
   })
 
   it('accepts an additional PDF exactly filling the combined budget', () => {
-    expect(getMinutaDocumentsValidationError([{ sizeBytes: 30_000_000 }], 74_857_600)).toBeNull()
+    expect(getMinutaDocumentsValidationError([{ sizeBytes: 30_000_000 }], 22_428_800)).toBeNull()
   })
 
   it('rejects an additional PDF exceeding the combined budget by one byte', () => {
-    expect(getMinutaDocumentsValidationError([{ sizeBytes: 30_000_000 }], 74_857_601)).toContain('limite total de 100 MB')
+    expect(getMinutaDocumentsValidationError([{ sizeBytes: 30_000_000 }], 22_428_801)).toContain('limite total de 50 MB')
   })
 
   it('rejects a stored set whose individual PDFs fit but total exceeds the budget', () => {
-    expect(getMinutaDocumentsValidationError([{ sizeBytes: 60_000_000 }, { sizeBytes: 60_000_000 }])).toContain('limite total de 100 MB')
+    expect(getMinutaDocumentsValidationError([{ sizeBytes: 30_000_000 }, { sizeBytes: 30_000_000 }])).toContain('limite total de 50 MB')
   })
 
   it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY, 0.5])('rejects a stored PDF with invalid byte count %s', (sizeBytes) => {

@@ -10,7 +10,7 @@ vi.mock('next/server', async (importOriginal) => ({
   after: (task: Promise<unknown> | (() => unknown)) => { void Promise.resolve(typeof task === 'function' ? task() : task) },
 }))
 
-// Exercise the real PDF splitter with small fixtures instead of allocating 100 MB.
+// Exercise the real PDF splitter with small fixtures instead of allocating 50 MB.
 vi.mock('@/lib/ataMinutaDocuments', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/ataMinutaDocuments')>()),
   MINUTA_DOCUMENT_AI_MAX_SIZE_BYTES: 1800,
