@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { authDestination } from './src/lib/authDestination'
 import { isApiRoute } from './src/lib/routeAccess'
 
 const PUBLIC_ROUTES = ['/auth', '/reset-password', '/change-password']
@@ -65,9 +66,7 @@ export async function middleware(request: NextRequest) {
   if (user && isPublicRoute) {
     const url = request.nextUrl.clone()
     const next = request.nextUrl.searchParams.get('next')
-    url.pathname = next && /^\/notificacoes\/[0-9a-f-]{36}$/i.test(next) ? next : '/'
-    url.search = ''
-    return NextResponse.redirect(url)
+    return NextResponse.redirect(new URL(authDestination(next),url.origin))
   }
 
   return supabaseResponse

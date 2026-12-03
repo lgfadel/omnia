@@ -24,7 +24,9 @@ export class ApiFailure extends Error {
 
 class ResponseTooLarge extends Error {}
 
-function apiBase(config:Config):URL {
+type ResourceConfig = Pick<Config,'apiBaseUrl'|'allowInsecureLocalhost'|'timeoutMs'>
+
+function apiBase(config:ResourceConfig):URL {
   const url = new URL(config.apiBaseUrl)
   const local = ['localhost','127.0.0.1','[::1]'].includes(url.hostname)
   if (url.protocol !== 'https:' && !(config.allowInsecureLocalhost && local && url.protocol==='http:')) throw new Error('OMNIA_API_BASE_URL must use HTTPS')
@@ -70,8 +72,7 @@ async function boundedJson(response:Response):Promise<unknown> {
   return JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown
 }
 
-export function createApiClient(config:Config) {
-  validateConfig(config)
+export function createResourceClient(config:ResourceConfig) {
   const base=apiBase(config)
   async function call(path:string,method:string,token:string,options?:{body?:unknown;version?:string;idempotencyKey?:string}) {
     const requestId=randomUUID()
@@ -101,6 +102,12 @@ export function createApiClient(config:Config) {
     if(!envelope.success || envelope.data.requestId!==response.headers.get('x-request-id')) throw new ApiFailure('UPSTREAM_INVALID_RESPONSE',requestId,502,'Omnia API returned an invalid response')
     return {data:envelope.data.data,requestId:envelope.data.requestId,etag:response.headers.get('etag')}
   }
+  return call
+}
+
+export function createApiClient(config:Config) {
+  validateConfig(config)
+  const call=createResourceClient(config)
   return {
     async exchange(mcpKey:string) {
       const result=await call('/api/v1/mcp/exchange','POST',config.exchangeSecret,{body:{mcpKey}})
@@ -108,6 +115,6 @@ export function createApiClient(config:Config) {
       if(!capability.success || Date.parse(capability.data.expiresAt)<=Date.now()) throw new ApiFailure('UPSTREAM_INVALID_RESPONSE',result.requestId,502,'Omnia API returned an invalid capability')
       return capability.data
     },
-    resource:(path:string,method:string,capability:string,options?:{body?:unknown;version?:string;idempotencyKey?:string})=>call(path,method,capability,options),
+    resource:call,
   }
 }

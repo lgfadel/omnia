@@ -1,0 +1,252 @@
+import assert from 'node:assert/strict'
+import { createHash, generateKeyPairSync, randomBytes } from 'node:crypto'
+import { createServer, type Server } from 'node:http'
+import { test } from 'node:test'
+import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
+import { jwtVerify } from 'jose'
+import type { AdapterFactory, AdapterPayload } from 'oidc-provider'
+import { Pool } from 'pg'
+import { createOmniaMcpHandler } from '../src/server.js'
+import { createChatgptOAuthHandler } from '../src/chatgpt/oauth.js'
+import { scopes } from '../src/chatgpt/mcp.js'
+import { postgresAdapter, postgresLoginFlows, type LoginDecision, type LoginFlows } from '../src/chatgpt/storage.js'
+
+const accountId = '11111111-1111-4111-8111-111111111111'
+const secondAccountId = '22222222-2222-4222-8222-222222222222'
+const legacyKey = 'omnia_mcp_' + 'a'.repeat(43)
+const legacyCapability = 'omnia_cap_' + 'b'.repeat(43)
+const secret = () => randomBytes(32).toString('base64url')
+
+function local(server:Server) {
+  return new Promise<string>(resolve=>server.listen(0,'127.0.0.1',()=>{
+    resolve('http://127.0.0.1:'+(server.address() as {port:number}).port)
+  }))
+}
+
+function stores() {
+  const adapter:AdapterFactory = () => {
+    const values=new Map<string,AdapterPayload>()
+    const findBy=(key:'uid'|'userCode',value:string)=>[...values.values()].find(payload=>payload[key]===value)
+    return {
+      async upsert(id,data){values.set(id,structuredClone(data))},
+      async find(id){return values.get(id)},
+      async findByUid(uid){return findBy('uid',uid)},
+      async findByUserCode(code){return findBy('userCode',code)},
+      async consume(id){
+        const value=values.get(id)
+        if (!value || value.consumed) throw new Error('Already used')
+        value.consumed=Math.floor(Date.now()/1000)
+      },
+      async destroy(id){values.delete(id)},
+      async revokeByGrantId(id){for(const [key,value] of values) if(value.grantId===id) values.delete(key)},
+    }
+  }
+  const pending=new Map<string,{uid:string;requested:string[];decision?:LoginDecision;proof?:string}>()
+  const flows:LoginFlows = {
+    async start(uid,requested){const id=secret();pending.set(id,{uid,requested});return id},
+    async inspect(id){const flow=pending.get(id);return flow && !flow.decision?flow:undefined},
+    async complete(id,decision){const flow=pending.get(id);if(flow&&!flow.decision){flow.decision=decision;flow.proof=secret();return {uid:flow.uid,proof:flow.proof}}},
+    async take(id,uid,proof){const flow=pending.get(id);if(flow?.uid===uid&&flow.proof===proof&&flow.decision){pending.delete(id);return flow.decision}},
+  }
+  return {adapter,flows}
+}
+
+test('ChatGPT OAuth negotiates PKCE, scopes, tools, refresh and revocation over HTTP', async t=>{
+  const key=secret(), bridgeKey=secret(), clientSecret=secret(), clientId='chatgpt-test'
+  const callback='https://chatgpt.example/callback'
+  const upstreamCalls:string[]=[]
+  let useWrites=false
+  let expectedAccountId=accountId
+  const updatedAt='2026-10-04T12:00:00.123456+00:00'
+  const mockApi=createServer(async (req,res)=>{
+    const auth=req.headers.authorization ?? ''
+    const finish=(status:number, data:unknown, etag?:string)=>{
+      res.statusCode=status
+      res.setHeader('Content-Type','application/json')
+      res.setHeader('X-Request-Id',accountId)
+      if(etag)res.setHeader('ETag',etag)
+      res.end(JSON.stringify({data,requestId:accountId}))
+    }
+    if(req.url==='/api/v1/mcp/exchange'){
+      for await(const _ of req) { /* Drain body. */ }
+      finish(201,{id:accountId,audience:'api',token:legacyCapability,scopes,expiresAt:'2999-01-01T00:00:00Z'})
+      return
+    }
+    try{
+      const {payload}=await jwtVerify(auth.replace(/^Bearer omnia_chatgpt_/,''),{kty:'oct',k:key},{
+        issuer,audience:'urn:omnia:api:chatgpt-mcp',typ:'omnia-chatgpt+jwt',
+      })
+      assert.equal(payload.sub,expectedAccountId)
+      assert.ok((payload.scopes as string[]).includes('tasks:read'))
+      assert.ok(!(payload.scopes as string[]).some(scope=>scope.startsWith('balancetes:')))
+      if(req.url?.startsWith('/api/v1/balancetes')){
+        res.statusCode=403
+        res.setHeader('Content-Type','application/json')
+        res.setHeader('X-Request-Id',accountId)
+        res.end(JSON.stringify({error:{code:'INSUFFICIENT_SCOPE',message:'Required scope is missing'},requestId:accountId}))
+        return
+      }
+      upstreamCalls.push(req.url ?? '')
+      if(useWrites){
+        assert.equal(req.method,'POST')
+        assert.equal(req.headers['idempotency-key'],'retry-create')
+        assert.ok((payload.scopes as string[]).includes('tasks:create'))
+        for await(const _ of req) { /* Drain body. */ }
+        finish(201,{id:accountId,updatedAt},'"'+Buffer.from(updatedAt).toString('base64url')+'"')
+        return
+      }
+      finish(200,[])
+    } catch(err) {
+      res.statusCode=500
+      res.end()
+      throw err
+    }
+  })
+  const apiOrigin=await local(mockApi)
+  t.after(()=>mockApi.close())
+
+  const server=createServer((req,res)=>void oauth(req,res))
+  const issuer=await local(server)
+  t.after(()=>server.close())
+  const {privateKey}=generateKeyPairSync('rsa',{modulusLength:2048})
+  const pool=process.env.OMNIA_CHATGPT_TEST_POSTGRES==='true'
+    ? new Pool({host:'127.0.0.1',port:55432,user:'postgres',password:'omnia_tasks_test_only',database:'postgres'})
+    : undefined
+  if (pool) t.after(()=>pool.end())
+  const {adapter,flows}=pool ? {adapter:postgresAdapter(pool),flows:postgresLoginFlows(pool)} : stores()
+  const oauth=createChatgptOAuthHandler({
+    issuer,omniaOrigin:apiOrigin,clientId,clientSecret,redirectUri:callback,bridgeKey,
+    delegationKey:key,cookieKeys:[secret()],jwks:{keys:[privateKey.export({format:'jwk'}) as never]},local:true,
+  },adapter,flows)
+
+  const discovery=await (await fetch(issuer+'/.well-known/oauth-authorization-server')).json()
+  assert.deepEqual(discovery.code_challenge_methods_supported,['S256'])
+  assert.equal(discovery.issuer,issuer)
+  assert.equal(discovery.authorization_response_iss_parameter_supported,true)
+  const verifier=secret()
+  const authorize=new URL(discovery.authorization_endpoint)
+  authorize.search=new URLSearchParams({
+    response_type:'code',client_id:clientId,redirect_uri:callback,state:'test-state',
+    scope:['openid','offline_access',...scopes].join(' '),resource:issuer+'/mcp',
+    code_challenge:createHash('sha256').update(verifier).digest('base64url'),code_challenge_method:'S256',
+  }).toString()
+
+  const missingPkce=new URL(authorize)
+  missingPkce.searchParams.delete('code_challenge')
+  missingPkce.searchParams.delete('code_challenge_method')
+  const denied=await fetch(missingPkce,{redirect:'manual'})
+  assert.equal(new URL(denied.headers.get('location')!).searchParams.get('error'),'invalid_request')
+  const wrongRedirect=new URL(authorize)
+  wrongRedirect.searchParams.set('redirect_uri','https://different.example/callback')
+  const invalid=await fetch(wrongRedirect,{redirect:'manual',headers:{accept:'application/json'}})
+  assert.ok(invalid.status>=400)
+
+  const cookies=new Map<string,string>()
+  async function browser(url:string|URL){
+    const response=await fetch(url,{redirect:'manual',headers:{cookie:[...cookies].map(([k,v])=>k+'='+v).join('; ')}})
+    for(const cookie of response.headers.getSetCookie()){
+      const [pair]=cookie.split(';')
+      if(!pair)continue
+      const equal=pair.indexOf('=')
+      cookies.set(pair.slice(0,equal),pair.slice(equal+1))
+    }
+    return response
+  }
+  async function authorizeCode(omniaAccountId=accountId) {
+    const start=await browser(authorize)
+    assert.ok(start.status>=300&&start.status<400,await start.text())
+    const interaction=await browser(new URL(start.headers.get('location')!,issuer))
+    assert.equal(interaction.status,303)
+    const consent=new URL(interaction.headers.get('location')!)
+    assert.equal(consent.origin,apiOrigin)
+    const flow=consent.searchParams.get('flow')!
+    const untrusted=await fetch(issuer+'/bridge/inspect',{method:'POST',body:JSON.stringify({flow})})
+    assert.equal(untrusted.status,401)
+    const bridge=(path:string,body:object)=>fetch(issuer+'/bridge/'+path,{
+      method:'POST',headers:{Authorization:'Bearer '+bridgeKey,'Content-Type':'application/json'},body:JSON.stringify(body),
+    })
+    const requested=await (await bridge('inspect',{flow})).json()
+    assert.deepEqual(requested.requested,scopes)
+    const ready=await bridge('complete',{flow,decision:{accountId:omniaAccountId,scopes:['tasks:read','tasks:create'],approved:true}})
+    assert.equal(ready.status,200)
+    const {uid,proof}=await ready.json()
+    const finishUrl=issuer+'/interaction/'+uid+'/finish?flow='+flow
+    assert.equal((await browser(finishUrl)).status,400)
+    assert.equal((await fetch(finishUrl+'&proof='+proof,{redirect:'manual'})).status,400)
+    const finish=await browser(finishUrl+'&proof='+proof)
+    assert.equal(finish.status,303,await finish.text())
+    assert.equal((await browser(finishUrl+'&proof='+proof)).status,400)
+    const resume=await browser(new URL(finish.headers.get('location')!,issuer))
+    assert.ok(resume.status>=300&&resume.status<400,await resume.text())
+    const redirect=new URL(resume.headers.get('location')!,issuer)
+    assert.equal(redirect.origin,new URL(callback).origin,redirect.href)
+    assert.equal(redirect.searchParams.get('state'),'test-state')
+    assert.equal(redirect.searchParams.get('iss'),issuer)
+    const code=redirect.searchParams.get('code')
+    assert.ok(code,redirect.href)
+    return code
+  }
+
+  const code=await authorizeCode()
+  const tokenRequest=(body:Record<string,string>)=>fetch(discovery.token_endpoint,{
+    method:'POST',body:new URLSearchParams({client_id:clientId,client_secret:clientSecret,...body}),
+  })
+  const codeRequest={grant_type:'authorization_code',code,redirect_uri:callback,code_verifier:verifier,resource:issuer+'/mcp'}
+  const tokenResponse=await tokenRequest(codeRequest)
+  const tokens=await tokenResponse.json()
+  assert.equal(tokenResponse.status,200,JSON.stringify(tokens.error))
+  assert.deepEqual(tokens.scope?.split(' ').sort(),['tasks:create','tasks:read'])
+  assert.ok(tokens.access_token && tokens.refresh_token)
+
+  const fixedLegacy=createOmniaMcpHandler({apiBaseUrl:apiOrigin,exchangeSecret:'legacy',allowedHosts:['127.0.0.1'],allowedOrigins:[],allowInsecureLocalhost:true})
+  const legacyUrl=await local(fixedLegacy)
+  t.after(()=>fixedLegacy.close())
+  const legacy=new Client({name:'legacy-test',version:'1.0'})
+  await legacy.connect(new StreamableHTTPClientTransport(new URL(legacyUrl+'/mcp'),{requestInit:{headers:{Authorization:'Bearer '+legacyKey}}}))
+  t.after(()=>legacy.close())
+
+  const mcp=new Client({name:'oauth-test',version:'1.0'})
+  const transport = new StreamableHTTPClientTransport(new URL(issuer+'/mcp'),{requestInit:{headers:{Authorization:'Bearer '+tokens.access_token}}})
+  await mcp.connect(transport)
+  t.after(()=>mcp.close())
+  const actual=(await mcp.listTools()).tools
+  assert.equal(actual.length,18)
+  assert.deepEqual(actual.map(({_meta,...tool})=>tool),(await legacy.listTools()).tools)
+  assert.ok(actual.every(tool=>Array.isArray(tool._meta?.securitySchemes)))
+  const deniedTool=await mcp.callTool({name:'list_balancetes',arguments:{}})
+  assert.equal(deniedTool.isError,true)
+  assert.match(String(deniedTool._meta?.['mcp/www_authenticate']),/scope="[^"]*balancetes:read/)
+  assert.equal((await mcp.callTool({name:'list_task_statuses',arguments:{}})).isError,undefined)
+  useWrites=true
+  assert.equal((await mcp.callTool({name:'create_task',arguments:{title:'Fixture',idempotencyKey:'retry-create'}})).isError,undefined)
+  assert.deepEqual(upstreamCalls,['/api/v1/task-statuses','/api/v1/tasks'])
+
+  const refreshRequest={grant_type:'refresh_token',refresh_token:tokens.refresh_token,resource:issuer+'/mcp'}
+  const refresh=await tokenRequest(refreshRequest)
+  const renewed=await refresh.json()
+  assert.equal(refresh.status,200,JSON.stringify(renewed.error))
+  assert.notEqual(renewed.refresh_token,tokens.refresh_token)
+  const revoked=await fetch(discovery.revocation_endpoint,{
+    method:'POST',body:new URLSearchParams({client_id:clientId,client_secret:clientSecret,token:renewed.access_token}),
+  })
+  assert.equal(revoked.status,200)
+  const response=await fetch(issuer+'/mcp',{method:'POST',headers:{Authorization:'Bearer '+renewed.access_token}})
+  assert.equal(response.status,401)
+  assert.equal((await tokenRequest(codeRequest)).status,400)
+
+  const nextCode=await authorizeCode(secondAccountId)
+  const nextToken=await tokenRequest({...codeRequest,code:nextCode})
+  assert.equal(nextToken.status,200)
+  expectedAccountId=secondAccountId
+  useWrites=false
+  const nextClient=new Client({name:'oauth-second-account',version:'1.0'})
+  await nextClient.connect(new StreamableHTTPClientTransport(new URL(issuer+'/mcp'),{
+    requestInit:{headers:{Authorization:'Bearer '+(await nextToken.json()).access_token}},
+  }))
+  t.after(()=>nextClient.close())
+  assert.equal((await nextClient.callTool({name:'list_task_statuses',arguments:{}})).isError,undefined)
+  const anotherCode=await authorizeCode(secondAccountId)
+  const wrongResource=await tokenRequest({...codeRequest,code:anotherCode,resource:'https://other.example/mcp'})
+  assert.equal(wrongResource.status,400)
+  assert.equal((await wrongResource.json()).error,'invalid_target')
+})
