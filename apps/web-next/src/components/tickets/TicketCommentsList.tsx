@@ -401,7 +401,7 @@ export const TicketCommentsList = ({ ticketId, onCommentsChange, onCountChange, 
                               </AlertDialogHeader>
                               <AlertDialogFooter>
                                 <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                                <AlertDialogAction onClick={() => handleDeleteComment(comment.id)}>
+                                <AlertDialogAction variant="destructive" onClick={() => handleDeleteComment(comment.id)}>
                                   Excluir
                                 </AlertDialogAction>
                               </AlertDialogFooter>

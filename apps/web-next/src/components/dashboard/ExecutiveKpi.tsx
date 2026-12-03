@@ -12,24 +12,24 @@ interface ExecutiveKpiProps {
 
 const toneStyles = {
   default: {
-    card: 'bg-white/85 border-white/70',
+    card: 'bg-card border-border',
     badge: 'bg-primary/10 text-primary',
   },
   critical: {
-    card: 'bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(254,226,226,0.92))] border-[hsl(var(--critical)/0.18)]',
-    badge: 'bg-[hsl(var(--critical)/0.12)] text-[hsl(var(--critical))]',
+    card: 'bg-card bg-[linear-gradient(180deg,transparent,hsl(var(--critical)/0.12))] border-[hsl(var(--critical)/0.18)]',
+    badge: 'bg-[hsl(var(--critical)/0.12)] text-[hsl(var(--critical-foreground))]',
   },
   attention: {
-    card: 'bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(254,243,199,0.92))] border-[hsl(var(--attention)/0.22)]',
+    card: 'bg-card bg-[linear-gradient(180deg,transparent,hsl(var(--attention)/0.12))] border-[hsl(var(--attention)/0.22)]',
     badge: 'bg-[hsl(var(--attention)/0.16)] text-[hsl(var(--attention-foreground))]',
   },
   healthy: {
-    card: 'bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(220,252,231,0.94))] border-[hsl(var(--healthy)/0.18)]',
-    badge: 'bg-[hsl(var(--healthy)/0.14)] text-[hsl(var(--healthy))]',
+    card: 'bg-card bg-[linear-gradient(180deg,transparent,hsl(var(--healthy)/0.12))] border-[hsl(var(--healthy)/0.18)]',
+    badge: 'bg-[hsl(var(--healthy)/0.14)] text-[hsl(var(--healthy-foreground))]',
   },
   recent: {
-    card: 'bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(219,234,254,0.94))] border-[hsl(var(--recent)/0.18)]',
-    badge: 'bg-[hsl(var(--recent)/0.12)] text-[hsl(var(--recent))]',
+    card: 'bg-card bg-[linear-gradient(180deg,transparent,hsl(var(--recent)/0.12))] border-[hsl(var(--recent)/0.18)]',
+    badge: 'bg-[hsl(var(--recent)/0.12)] text-[hsl(var(--recent-foreground))]',
   },
 }
 

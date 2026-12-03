@@ -76,7 +76,7 @@ export default function ResetPasswordPage() {
 
   if (pageState === "loading") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 p-4">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-canvas via-canvas to-primary/5 p-4">
         <div className="w-full max-w-md">
           <Alert>
             <AlertDescription>Validando link de redefinição de senha...</AlertDescription>
@@ -88,7 +88,7 @@ export default function ResetPasswordPage() {
 
   if (pageState === "invalid") {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 p-4">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-canvas via-canvas to-primary/5 p-4">
         <div className="w-full max-w-md space-y-4">
           <Alert variant="destructive">
             <AlertDescription>
@@ -104,7 +104,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-primary/5 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-canvas via-canvas to-primary/5 p-4">
       <ChangePasswordForm onSuccess={handleSuccess} onCancel={handleCancel} />
     </div>
   );

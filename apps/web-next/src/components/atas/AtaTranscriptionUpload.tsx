@@ -3,6 +3,7 @@
 import { useId, useRef, useState, type DragEvent } from 'react'
 import { FileAudio, FileText, LoaderCircle, Upload, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import type { ConvocacaoContext } from '@/lib/convocacao'
 import { cn } from '@/lib/utils'
 import type { AtaTranscriptionSourceType } from '@/data/types'
@@ -92,7 +93,7 @@ export function AtaTranscriptionUpload({
   }
 
   return (
-    <div className="grid min-w-0 gap-7 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-8">
+    <Card className="grid min-w-0 gap-7 p-4 sm:p-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-8">
       <input
         ref={recordingRef}
         type="file"
@@ -155,11 +156,11 @@ export function AtaTranscriptionUpload({
             recordingRef.current?.click()
           }}
           className={cn(
-            'h-auto min-h-56 w-full flex-col gap-5 whitespace-normal rounded-xl border-dashed bg-muted/15 px-5 py-7 text-center hover:border-primary/50 hover:bg-primary/5 motion-reduce:transition-none sm:px-8',
+            'h-auto min-h-56 w-full flex-col gap-5 whitespace-normal rounded-lg border-dashed bg-primary/5 px-5 py-7 text-center hover:bg-primary/10 motion-reduce:transition-none sm:px-8',
             showDragPrompt && 'border-primary bg-primary/5 ring-2 ring-primary/15',
           )}
         >
-          {isText ? <FileText className="!h-7 !w-7 text-primary/75" aria-hidden="true" /> : <FileAudio className="!h-7 !w-7 text-primary/75" aria-hidden="true" />}
+          {isText ? <FileText className="!h-7 !w-7" aria-hidden="true" /> : <FileAudio className="!h-7 !w-7" aria-hidden="true" />}
           <span className="space-y-1.5">
             <span className="block text-base font-medium">
               {isText ? showDragPrompt ? 'Solte a transcrição aqui' : 'Arraste o arquivo de texto para cá' : showDragPrompt ? 'Solte a gravação aqui' : 'Arraste a gravação para cá'}
@@ -259,6 +260,6 @@ export function AtaTranscriptionUpload({
         {isReadingConvocacao ? <p role="status" className="text-sm text-muted-foreground">Lendo o texto da convocação…</p> : null}
         {convocacaoError ? <p id={`${id}-convocacao-error`} role="alert" className="text-sm text-destructive">{convocacaoError}</p> : null}
       </div>
-    </div>
+    </Card>
   )
 }

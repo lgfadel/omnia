@@ -33,8 +33,8 @@ function DashboardSkeleton() {
 
 function DashboardError({ error }: { error: string }) {
   return (
-    <Card className="rounded-[32px] border-[hsl(var(--critical)/0.2)] bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(254,242,242,0.95))] p-8">
-      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[hsl(var(--critical))]">
+    <Card className="rounded-[32px] border-[hsl(var(--critical)/0.2)] bg-card bg-[linear-gradient(180deg,transparent,hsl(var(--critical)/0.12))] p-8">
+      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[hsl(var(--critical-foreground))]">
         Dashboard indisponível
       </p>
       <h2 className="mt-3 text-2xl font-semibold tracking-tight text-foreground">
@@ -157,7 +157,7 @@ export default function Index() {
               </section>
 
               <section className="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
-                <Card className="rounded-[30px] border-white/70 bg-white/85 p-6 shadow-[0_24px_70px_-46px_rgba(15,23,42,0.42)]">
+                <Card className="rounded-[30px] border-border bg-card p-6 shadow-[0_24px_70px_-46px_rgba(15,23,42,0.42)]">
                   <DashboardSectionHeader
                     eyebrow="Capacidade"
                     title="Responsáveis com maior carga"
@@ -171,7 +171,7 @@ export default function Index() {
                           className="flex items-center justify-between rounded-2xl bg-[hsl(var(--surface-tint))] px-4 py-3"
                         >
                           <div className="flex items-center gap-3">
-                            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-sm font-semibold text-primary">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
                               {index + 1}
                             </div>
                             <span className="text-sm font-medium text-foreground">{item.name}</span>
@@ -187,7 +187,7 @@ export default function Index() {
                   </div>
                 </Card>
 
-                <Card className="rounded-[30px] border-white/70 bg-white/85 p-6 shadow-[0_24px_70px_-46px_rgba(15,23,42,0.42)]">
+                <Card className="rounded-[30px] border-border bg-card p-6 shadow-[0_24px_70px_-46px_rgba(15,23,42,0.42)]">
                   <DashboardSectionHeader
                     eyebrow="Pressão"
                     title="Onde está o gargalo"
@@ -206,7 +206,7 @@ export default function Index() {
                           )}
                         >
                           <span className="font-medium">{item.label}</span>
-                          <span className="rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-muted-foreground">
+                          <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
                             {item.value}
                           </span>
                         </div>

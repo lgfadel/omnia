@@ -143,7 +143,7 @@ export function CrmOrigemList({ origens, onEdit, onDelete, onCreate, isLoading }
             <AlertDialogAction
               onClick={confirmDelete}
               disabled={origemToDelete?.isDefault}
-              className="bg-red-600 hover:bg-red-700"
+              variant="destructive"
             >
               Excluir
             </AlertDialogAction>

@@ -63,7 +63,7 @@ export function TarefasOportunidade({ oportunidadeId }: TarefasOportunidadeProps
       case 'ALTA':
         return 'bg-orange-100 text-orange-800 border-orange-200';
       case 'NORMAL':
-        return 'bg-transparent text-black border-0';
+        return 'bg-transparent text-foreground border-0';
       case 'BAIXA':
         return 'bg-gray-100 text-gray-800 border-gray-200';
       default:
@@ -112,13 +112,13 @@ export function TarefasOportunidade({ oportunidadeId }: TarefasOportunidadeProps
             {tarefas.map((tarefa) => (
               <div
                 key={tarefa.id}
-                className="flex items-start space-x-4 p-4 border rounded-lg hover:bg-gray-50 transition-colors"
+                className="flex items-start space-x-4 p-4 border rounded-lg hover:bg-primary/5 transition-colors"
               >
                 <div className="flex-1 space-y-2">
                   <div className="flex items-center justify-between">
                     <button
                       onClick={() => router.push(`/tarefas/${tarefa.id}`)}
-                      className="font-medium text-sm text-left hover:text-blue-600 hover:underline cursor-pointer transition-colors duration-200"
+                      className="font-medium text-sm text-left text-primary hover:underline cursor-pointer transition-colors duration-200"
                       aria-label={`Ver detalhes da tarefa: ${tarefa.title}`}
                       title={`Clique para ver os detalhes da tarefa: ${tarefa.title}`}
                     >

@@ -130,10 +130,10 @@ export default function CrmLeadDetail() {
         />
 
         {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold">{lead.cliente}</h1>
-            <div className="flex items-center gap-2 mt-1">
+        <header className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="break-words text-2xl font-semibold tracking-tight sm:text-3xl">{lead.cliente}</h1>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
               <CrmStatusBadge statusId={lead.status} />
               <span className="text-sm text-muted-foreground">
                 Criado em {formatDate(lead.created_at)}
@@ -144,14 +144,14 @@ export default function CrmLeadDetail() {
             <Edit className="h-4 w-4 mr-2" />
             Editar
           </Button>
-        </div>
+        </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Coluna principal - Comentários */}
           <div className="lg:col-span-2 space-y-6">
             <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+              <CardHeader divided>
+                <CardTitle className="flex items-center gap-2 text-lg">
                   <MessageSquare className="h-5 w-5" />
                   Comentários ({lead.comment_count || 0})
                 </CardTitle>
@@ -176,8 +176,8 @@ export default function CrmLeadDetail() {
           <div className="space-y-6">
             {/* Informações básicas */}
             <Card>
-              <CardHeader>
-                <CardTitle>Informações Básicas</CardTitle>
+              <CardHeader divided>
+                <CardTitle className="text-lg">Informações Básicas</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
@@ -239,8 +239,8 @@ export default function CrmLeadDetail() {
             {/* Endereço */}
             {(lead.logradouro || lead.cep) && (
               <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
+                <CardHeader divided>
+                  <CardTitle className="flex items-center gap-2 text-lg">
                     <MapPin className="h-5 w-5" />
                     Endereço
                   </CardTitle>
@@ -277,8 +277,8 @@ export default function CrmLeadDetail() {
             {/* Dados do Síndico */}
             {(lead.sindico_nome || lead.sindico_telefone || lead.sindico_email || lead.sindico_whatsapp) && (
               <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
+                <CardHeader divided>
+                  <CardTitle className="flex items-center gap-2 text-lg">
                     <User className="h-5 w-5" />
                     Síndico
                   </CardTitle>
@@ -321,8 +321,8 @@ export default function CrmLeadDetail() {
             {/* Observações */}
             {lead.observacoes && (
               <Card>
-                <CardHeader>
-                  <CardTitle>Observações</CardTitle>
+                <CardHeader divided>
+                  <CardTitle className="text-lg">Observações</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="text-sm whitespace-pre-wrap">{lead.observacoes}</div>

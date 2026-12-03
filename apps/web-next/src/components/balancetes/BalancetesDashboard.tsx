@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/table"
 import { ArrowUpDown, ArrowUp, ArrowDown, FileDown, Upload } from "lucide-react"
 import { generateBalancetesRelatorioPDF } from "@/lib/generateBalancetesRelatorio"
+import { cn } from "@/lib/utils"
 import { downloadPDF } from "@/lib/generateProtocoloPDF"
 import { BalanceteCsvImportDialog } from "@/components/balancetes/BalanceteCsvImportDialog"
 import { useAuthStore } from "@/stores/auth.store"
@@ -58,6 +59,21 @@ const statusDotClasses: Record<BalanceteStatusColor, string> = {
   yellow: "bg-yellow-500",
   red: "bg-red-500",
   none: "bg-gray-300",
+}
+
+const statusFilters = [
+  { value: 'all', label: 'Todos' },
+  { value: 'green', label: 'Em dia' },
+  { value: 'yellow', label: 'Atenção' },
+  { value: 'red', label: 'Atrasado' },
+  { value: 'none', label: 'Sem balancete' },
+] as const
+
+const statusFilterClasses: Record<BalanceteStatusColor, string> = {
+  green: "border-green-700 bg-green-50 text-green-900 hover:bg-green-100 dark:border-green-400 dark:bg-green-950 dark:text-green-200 dark:hover:bg-green-900 aria-pressed:bg-green-700 aria-pressed:text-white aria-pressed:hover:bg-green-800 dark:aria-pressed:bg-green-700 dark:aria-pressed:text-white dark:aria-pressed:hover:bg-green-800",
+  yellow: "border-yellow-700 bg-yellow-50 text-yellow-950 hover:bg-yellow-100 dark:border-yellow-400 dark:bg-yellow-950 dark:text-yellow-100 dark:hover:bg-yellow-900 aria-pressed:bg-yellow-300 aria-pressed:text-yellow-950 aria-pressed:hover:bg-yellow-400 dark:aria-pressed:bg-yellow-300 dark:aria-pressed:text-yellow-950 dark:aria-pressed:hover:bg-yellow-400",
+  red: "border-red-700 bg-red-50 text-red-900 hover:bg-red-100 dark:border-red-400 dark:bg-red-950 dark:text-red-200 dark:hover:bg-red-900 aria-pressed:bg-red-700 aria-pressed:text-white aria-pressed:hover:bg-red-800 dark:aria-pressed:bg-red-700 dark:aria-pressed:text-white dark:aria-pressed:hover:bg-red-800",
+  none: "border-input bg-card text-muted-foreground hover:bg-muted aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:hover:bg-foreground/90",
 }
 
 function SortIcon({ field, sortField, sortDirection }: { field: SortField; sortField: SortField | null; sortDirection: SortDirection }) {
@@ -213,110 +229,44 @@ export function BalancetesDashboard({ balancetes, condominiums, euroFilter = 'Lo
 
   return (
     <div className="space-y-4">
-      {/* Summary chips + action */}
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-      <div className="flex items-center gap-2 flex-wrap">
-        <button
-          onClick={() => handleFilterClick('all')}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border transition-all ${
-            statusFilter === 'all'
-              ? 'bg-primary text-primary-foreground border-primary shadow-sm'
-              : 'bg-white text-muted-foreground border-gray-200 hover:border-gray-300'
-          }`}
-        >
-          Todos
-          <span className={`text-xs px-1.5 py-0.5 rounded-full ${statusFilter === 'all' ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-600'}`}>
-            {counts.all}
-          </span>
-        </button>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-4 shadow-sm">
+        <div role="group" aria-label="Filtrar por situação do balancete" className="flex flex-wrap items-center gap-2">
+          {statusFilters.map(({ value, label }) => {
+            const active = statusFilter === value
+            const isAll = value === 'all'
+            return (
+              <Button
+                key={value}
+                type="button"
+                size="sm"
+                variant={isAll && active ? 'default' : 'outline'}
+                aria-pressed={active}
+                className={cn("rounded-full", !isAll && statusFilterClasses[value])}
+                onClick={() => handleFilterClick(value)}
+              >
+                {!isAll && <span aria-hidden="true" className={cn("h-2 w-2 shrink-0 rounded-full", active ? "bg-current" : statusDotClasses[value])} />}
+                {label}
+                <span className="rounded-full bg-black/5 px-1.5 dark:bg-white/10 text-xs tabular-nums">{counts[value]}</span>
+              </Button>
+            )
+          })}
+        </div>
 
-        <button
-          onClick={() => handleFilterClick('green')}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border transition-all ${
-            statusFilter === 'green'
-              ? 'bg-green-600 text-white border-green-600 shadow-sm'
-              : 'bg-white text-green-700 border-green-200 hover:border-green-400'
-          }`}
-        >
-          <div className="w-2 h-2 rounded-full bg-green-500" />
-          Em dia
-          <span className={`text-xs px-1.5 py-0.5 rounded-full ${statusFilter === 'green' ? 'bg-white/20 text-white' : 'bg-green-100 text-green-700'}`}>
-            {counts.green}
-          </span>
-        </button>
-
-        <button
-          onClick={() => handleFilterClick('yellow')}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border transition-all ${
-            statusFilter === 'yellow'
-              ? 'bg-yellow-500 text-white border-yellow-500 shadow-sm'
-              : 'bg-white text-yellow-700 border-yellow-200 hover:border-yellow-400'
-          }`}
-        >
-          <div className="w-2 h-2 rounded-full bg-yellow-500" />
-          Atenção
-          <span className={`text-xs px-1.5 py-0.5 rounded-full ${statusFilter === 'yellow' ? 'bg-white/20 text-white' : 'bg-yellow-100 text-yellow-700'}`}>
-            {counts.yellow}
-          </span>
-        </button>
-
-        <button
-          onClick={() => handleFilterClick('red')}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border transition-all ${
-            statusFilter === 'red'
-              ? 'bg-red-600 text-white border-red-600 shadow-sm'
-              : 'bg-white text-red-700 border-red-200 hover:border-red-400'
-          }`}
-        >
-          <div className="w-2 h-2 rounded-full bg-red-500" />
-          Atrasado
-          <span className={`text-xs px-1.5 py-0.5 rounded-full ${statusFilter === 'red' ? 'bg-white/20 text-white' : 'bg-red-100 text-red-700'}`}>
-            {counts.red}
-          </span>
-        </button>
-
-        <button
-          onClick={() => handleFilterClick('none')}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border transition-all ${
-            statusFilter === 'none'
-              ? 'bg-gray-500 text-white border-gray-500 shadow-sm'
-              : 'bg-white text-gray-500 border-gray-200 hover:border-gray-400'
-          }`}
-        >
-          <div className="w-2 h-2 rounded-full bg-gray-300" />
-          Sem balancete
-          <span className={`text-xs px-1.5 py-0.5 rounded-full ${statusFilter === 'none' ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'}`}>
-            {counts.none}
-          </span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {euroFilterControl}
+          <Button variant="outline" size="sm" className="h-10" onClick={() => setImportDialogOpen(true)}>
+            <Upload aria-hidden="true" />
+            Importar CSV
+          </Button>
+          <Button variant="outline" size="sm" className="h-10" onClick={handleGerarRelatorio} disabled={counts.yellow + counts.red === 0}>
+            <FileDown aria-hidden="true" />
+            Gerar Relatório
+          </Button>
+        </div>
       </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        {euroFilterControl}
-        <Button
-          variant="outline"
-          size="sm"
-          className="h-10 px-3 gap-2"
-          onClick={() => setImportDialogOpen(true)}
-        >
-          <Upload className="w-4 h-4" />
-          Importar CSV
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          className="h-10 px-3 gap-2"
-          onClick={handleGerarRelatorio}
-          disabled={counts.yellow + counts.red === 0}
-        >
-          <FileDown className="w-4 h-4" />
-          Gerar Relatório
-        </Button>
-      </div>
-    </div>
 
       {/* Table */}
-      <div className="bg-white rounded-lg border overflow-hidden">
+      <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
         {sortedRows.length === 0 ? (
           <div className="text-center py-12 text-muted-foreground text-sm">
             Nenhum condomínio encontrado para este filtro.
@@ -378,7 +328,7 @@ export function BalancetesDashboard({ balancetes, condominiums, euroFilter = 'Lo
                       <button
                         type="button"
                         onClick={() => onCondominiumClick?.(row.id, row.competencia)}
-                        className="text-left hover:underline focus:outline-none focus:underline"
+                        className="text-left text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         {row.condominium}
                       </button>

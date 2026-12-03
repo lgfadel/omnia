@@ -208,7 +208,7 @@ export function AdmissaoAttachmentsList({ admissaoId }: AdmissaoAttachmentsListP
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete} className="bg-destructive text-destructive-foreground">
+            <AlertDialogAction onClick={confirmDelete} variant="destructive">
               Excluir
             </AlertDialogAction>
           </AlertDialogFooter>

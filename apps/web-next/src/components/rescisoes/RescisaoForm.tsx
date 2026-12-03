@@ -116,8 +116,8 @@ export function RescisaoForm({ rescisao, mode }: RescisaoFormProps) {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>{mode === 'create' ? 'Nova Rescisão' : 'Editar Rescisão'}</CardTitle>
+      <CardHeader divided>
+        <CardTitle className="text-lg">{mode === 'create' ? 'Nova Rescisão' : 'Editar Rescisão'}</CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6">

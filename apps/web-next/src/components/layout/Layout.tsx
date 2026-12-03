@@ -13,7 +13,7 @@ export function Layout({ children }: LayoutProps) {
         <AppSidebar />
         <div className="flex flex-col flex-1 min-w-0">
           <TopBar />
-          <main className="main-content flex-1 p-4 md:p-6 bg-background overflow-auto">
+          <main className="main-content flex-1 p-4 md:p-6 bg-canvas overflow-auto">
             {children}
           </main>
         </div>

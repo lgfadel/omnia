@@ -374,7 +374,7 @@ export function ProtocolosTab() {
               <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
                 Balancetes incluídos neste protocolo
               </div>
-              <div className="rounded-md border overflow-hidden bg-white">
+              <div className="rounded-md border overflow-hidden bg-card">
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-muted/30 hover:bg-muted/30">
@@ -387,7 +387,7 @@ export function ProtocolosTab() {
                   </TableHeader>
                   <TableBody>
                     {balancetes.map((balancete) => (
-                      <TableRow key={balancete.id} className="hover:bg-gray-50">
+                      <TableRow key={balancete.id} className="hover:bg-primary/5">
                         <TableCell className="text-sm font-medium py-2.5">{balancete.condominium_name}</TableCell>
                         <TableCell className="text-sm py-2.5">{balancete.competencia}</TableCell>
                         <TableCell className="text-sm py-2.5">{formatDate(balancete.received_at)}</TableCell>
@@ -446,7 +446,7 @@ export function ProtocolosTab() {
         )}
 
         {/* Search + filter */}
-        <div className="bg-white rounded-lg border p-4">
+        <div className="rounded-lg border bg-card shadow-sm p-4">
           <div className="flex flex-col lg:flex-row gap-3">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
@@ -454,7 +454,7 @@ export function ProtocolosTab() {
                 placeholder="Buscar por número, data, motivo ou condomínio..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 h-10 bg-gray-50 border-gray-200 text-gray-700 placeholder:text-gray-500"
+                className="pl-10 h-10 bg-background"
               />
             </div>
             <Button
@@ -463,9 +463,10 @@ export function ProtocolosTab() {
               onClick={() => setShowOnlyActive(!showOnlyActive)}
               className={`rounded-full w-10 h-10 p-0 flex items-center justify-center text-xs font-semibold transition-all duration-200 ${
                 showOnlyActive
-                  ? "bg-green-500 border-green-500 text-white hover:bg-green-600 shadow-lg ring-2 ring-green-200 ring-offset-1"
-                  : "bg-gray-200 border-gray-300 text-gray-600 hover:bg-gray-300 shadow-sm"
+                  ? "border-green-700 bg-green-700 text-white hover:bg-green-800"
+                  : "border-input bg-muted text-muted-foreground hover:bg-accent"
               }`}
+              aria-pressed={showOnlyActive}
               title={showOnlyActive ? "Mostrando apenas enviados" : "Mostrando apenas cancelados"}
             >
               {showOnlyActive ? "E" : "C"}
@@ -477,7 +478,7 @@ export function ProtocolosTab() {
         </div>
 
         {/* Table */}
-        <div className="bg-white rounded-lg border overflow-hidden">
+        <div className="rounded-lg border bg-card shadow-sm overflow-hidden">
           {loading ? (
             <div className="text-center py-12 text-muted-foreground">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4" />
@@ -544,7 +545,7 @@ export function ProtocolosTab() {
             <AlertDialogAction
               onClick={handleConfirmCancel}
               disabled={canceling}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              variant="destructive"
             >
               {canceling ? "Cancelando..." : "Confirmar Cancelamento"}
             </AlertDialogAction>

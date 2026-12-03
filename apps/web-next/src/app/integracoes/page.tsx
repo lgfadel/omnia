@@ -153,7 +153,7 @@ function IntegrationKeysContent() {
     <section aria-labelledby="keys-title" className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="keys-title" className="font-semibold">Chaves criadas</h2>
         {keys.length>0 && <ToggleGroup type="single" value={filter} onValueChange={value => { if (value) setFilter(value as KeyFilter) }} aria-label="Filtrar chaves por situação" className="rounded-lg bg-muted p-0.5">
-          {keyFilterOptions.map(option => <ToggleGroupItem key={option.value} value={option.value} className="h-8 gap-1.5 rounded-md px-3 text-sm font-medium text-muted-foreground data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm">
+          {keyFilterOptions.map(option => <ToggleGroupItem key={option.value} value={option.value} className="h-8 gap-1.5 rounded-md px-3 text-sm font-medium text-muted-foreground data-[state=on]:shadow-sm">
             {option.label}<span className="text-xs tabular-nums opacity-70">{counts[option.value]}</span>
           </ToggleGroupItem>)}
         </ToggleGroup>}
@@ -169,7 +169,7 @@ function IntegrationKeysContent() {
               <p className="text-xs text-muted-foreground">A chave continua a mesma. Permissões removidas param de valer na próxima chamada.</p>
               <div className="flex gap-2"><Button type="button" size="sm" disabled={busy || editScopes.length===0 || sameScopes(editScopes,key.scopes)} onClick={()=>saveScopes(key)}>{busy?'Salvando...':'Salvar permissões'}</Button><Button type="button" size="sm" variant="ghost" disabled={busy} onClick={()=>setEditingId(null)}>Cancelar</Button></div>
             </fieldset>}</div>
-          {!key.revokedAt && <div className="flex shrink-0 gap-2"><Button type="button" size="sm" variant="outline" disabled={busy || editingId===key.id} onClick={()=>startEdit(key)}><SlidersHorizontal className="mr-1 h-4 w-4" />Permissões</Button><Button type="button" size="sm" variant="outline" disabled={busy || !!issued} onClick={()=>replace(key)}><RotateCw className="mr-1 h-4 w-4" />Substituir</Button><Button type="button" size="sm" variant="ghost" disabled={busy} onClick={()=>revoke(key)}><Trash2 className="mr-1 h-4 w-4" />Revogar</Button></div>}
+          {!key.revokedAt && <div className="flex shrink-0 gap-2"><Button type="button" size="sm" variant="outline" disabled={busy || editingId===key.id} onClick={()=>startEdit(key)}><SlidersHorizontal className="mr-1 h-4 w-4" />Permissões</Button><Button type="button" size="sm" variant="outline" disabled={busy || !!issued} onClick={()=>replace(key)}><RotateCw className="mr-1 h-4 w-4" />Substituir</Button><Button type="button" size="sm" variant="ghost" className="text-destructive hover:bg-destructive/10" disabled={busy} onClick={()=>revoke(key)}><Trash2 className="mr-1 h-4 w-4" />Revogar</Button></div>}
         </li>)}</ul>}
       <p className="text-xs text-muted-foreground">Para conectar um cliente, use a configuração fornecida pelo administrador da sua organização.</p>
     </section>

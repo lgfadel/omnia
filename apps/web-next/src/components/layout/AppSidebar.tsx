@@ -185,10 +185,11 @@ export function AppSidebar() {
               <SidebarMenuSub>
                 {item.children?.map((child) => (
                   <SidebarMenuSubItem key={child.id}>
-                    <SidebarMenuSubButton asChild>
-                      <Link 
+                    <SidebarMenuSubButton asChild isActive={pathname === child.path}>
+                      <Link
                         href={child.path}
-                        className={pathname === child.path ? "bg-accent text-accent-foreground" : "text-muted-foreground"}
+                        aria-current={pathname === child.path ? "page" : undefined}
+                        className="text-muted-foreground"
                       >
                         {React.createElement(getMenuIcon(child), { className: "w-4 h-4 shrink-0" })}
                         <span className="truncate">{child.name}</span>
@@ -200,10 +201,11 @@ export function AppSidebar() {
             )}
           </>
         ) : (
-          <SidebarMenuButton asChild>
-            <Link 
+          <SidebarMenuButton asChild isActive={pathname === item.path}>
+            <Link
               href={item.path}
-              className={pathname === item.path ? "bg-accent text-accent-foreground" : "text-muted-foreground"}
+              aria-current={pathname === item.path ? "page" : undefined}
+              className="text-muted-foreground"
             >
               <Icon className="w-4 h-4 shrink-0" />
               {!collapsed && <span className="truncate">{item.name}</span>}
@@ -253,8 +255,8 @@ export function AppSidebar() {
                 {[1, 2, 3].map((i) => (
                   <SidebarMenuItem key={i}>
                     <div className="flex items-center gap-2 p-2">
-                      <div className="w-4 h-4 bg-gray-300 rounded animate-pulse" />
-                      {!collapsed && <div className="h-4 bg-gray-300 rounded flex-1 animate-pulse" />}
+                      <div className="w-4 h-4 bg-sidebar-border rounded animate-pulse" />
+                      {!collapsed && <div className="h-4 bg-sidebar-border rounded flex-1 animate-pulse" />}
                     </div>
                   </SidebarMenuItem>
                 ))}
@@ -268,7 +270,7 @@ export function AppSidebar() {
           <SidebarGroup>
             <SidebarGroupLabel>Erro</SidebarGroupLabel>
             <SidebarGroupContent>
-              <div className="p-2 text-sm text-red-500">
+              <div className="p-2 text-sm text-destructive">
                 Erro ao carregar menu: {error}
               </div>
             </SidebarGroupContent>
@@ -305,14 +307,11 @@ export function AppSidebar() {
             <SidebarGroupContent>
               <SidebarMenu>
                 <SidebarMenuItem>
-                  <SidebarMenuButton asChild>
-                    <Link 
+                  <SidebarMenuButton asChild isActive={pathname === "/config"}>
+                    <Link
                       href="/config"
-                      className={`icon-text-align nav-item-hover p-2 rounded-md transition-colors ${
-                        pathname === "/config"
-                          ? "nav-item-active" 
-                          : "text-muted-foreground"
-                      }`}
+                      aria-current={pathname === "/config" ? "page" : undefined}
+                      className="icon-text-align p-2 text-muted-foreground"
                     >
                       <Settings className="w-4 h-4 shrink-0" />
                       {!collapsed && <span className="truncate">Configurações</span>}
@@ -343,22 +342,19 @@ export function AppSidebar() {
              </div>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild>
-              <Link href="/integracoes" className={pathname === '/integracoes' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'}>
+            <SidebarMenuButton asChild isActive={pathname === '/integracoes'}>
+              <Link href="/integracoes" aria-current={pathname === '/integracoes' ? "page" : undefined} className="text-muted-foreground">
                 <KeyRound className="w-4 h-4 shrink-0" />
                 {!collapsed && <span className="truncate">Integrações</span>}
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild>
-               <Link 
+            <SidebarMenuButton asChild isActive={pathname === "/change-password"}>
+               <Link
                  href="/change-password"
-                 className={`icon-text-align nav-item-hover p-2 rounded-md transition-colors ${
-                   pathname === "/change-password"
-                     ? "nav-item-active" 
-                     : "text-muted-foreground"
-                 }`}
+                 aria-current={pathname === "/change-password" ? "page" : undefined}
+                 className="icon-text-align p-2 text-muted-foreground"
                >
                  <KeyRound className="w-4 h-4 shrink-0" />
                  {!collapsed && <span className="truncate">Alterar Senha</span>}

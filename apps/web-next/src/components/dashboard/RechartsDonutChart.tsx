@@ -20,7 +20,7 @@ const CustomTooltip = ({ active, payload }: TooltipProps) => {
   const percentage = ((data.value / data.totalValue) * 100).toFixed(1)
 
   return (
-    <div className="rounded-2xl border border-border/70 bg-white px-3 py-2 text-sm shadow-xl">
+    <div className="rounded-2xl border border-border/70 bg-popover px-3 py-2 text-sm shadow-xl">
       <p className="font-semibold" style={{ color: data.color }}>
         {data.name}
       </p>
@@ -36,7 +36,7 @@ export function RechartsDonutChart({ data, title }: RechartsDonutChartProps) {
   const enhancedData = data.map((item) => ({ ...item, totalValue }))
 
   return (
-    <Card className="rounded-[28px] border-white/70 bg-white/85 p-5 shadow-[0_18px_60px_-40px_rgba(15,23,42,0.38)]">
+    <Card className="rounded-[28px] border-border bg-card p-5 shadow-[0_18px_60px_-40px_rgba(15,23,42,0.38)]">
       <div className="mb-5 flex items-start justify-between gap-4">
         <div>
           <h3 className="text-lg font-semibold tracking-tight text-foreground">{title}</h3>

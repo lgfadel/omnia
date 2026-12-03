@@ -227,7 +227,7 @@ export function TarefasTagsCloud({ items }: TarefasTagsCloudProps) {
 
   return (
     <>
-      <Card className="rounded-[28px] border-white/70 bg-white/85 p-5 shadow-[0_18px_60px_-40px_rgba(15,23,42,0.38)]">
+      <Card className="rounded-[28px] border-border bg-card p-5 shadow-[0_18px_60px_-40px_rgba(15,23,42,0.38)]">
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
             <h3 className="text-lg font-semibold tracking-tight text-foreground">Nuvem de tags das tarefas</h3>
@@ -241,7 +241,7 @@ export function TarefasTagsCloud({ items }: TarefasTagsCloudProps) {
         </div>
 
         {cloudItems.length ? (
-          <div className="overflow-hidden rounded-[24px] bg-[linear-gradient(180deg,rgba(248,250,252,0.86),rgba(255,255,255,0.98))] px-3 py-3">
+          <div className="overflow-hidden rounded-[24px] bg-muted px-3 py-3">
             <div className="mx-auto w-full max-w-[980px]">
               <div
                 className="relative mx-auto w-full"
@@ -279,7 +279,7 @@ export function TarefasTagsCloud({ items }: TarefasTagsCloudProps) {
       </Card>
 
       <Dialog open={Boolean(selectedTag)} onOpenChange={(open) => !open && setSelectedTag(null)}>
-        <DialogContent className="max-w-3xl rounded-[28px] border-white bg-white p-0">
+        <DialogContent className="max-w-3xl rounded-[28px] border-border bg-card p-0">
           <DialogHeader className="border-b border-border/60 px-6 py-5">
             <DialogTitle className="sr-only">Tarefas com a tag {selectedTag}</DialogTitle>
             <div className="flex flex-wrap items-center gap-3">
@@ -305,7 +305,7 @@ export function TarefasTagsCloud({ items }: TarefasTagsCloudProps) {
                 key={item.id}
                 type="button"
                 onClick={() => router.push(`/tarefas/${item.id}`)}
-                className="grid w-full grid-cols-[minmax(0,1fr)_110px_36px_152px] items-center gap-4 rounded-2xl bg-slate-100 px-4 py-3 text-left transition hover:bg-slate-200/80"
+                className="grid w-full grid-cols-[minmax(0,1fr)_110px_36px_152px] items-center gap-4 rounded-2xl bg-muted px-4 py-3 text-left transition hover:bg-primary/10"
               >
                 <p className="truncate text-sm font-semibold text-foreground">{item.title}</p>
                 <span className="shrink-0 text-sm text-muted-foreground">{formatDueDate(item.dueDate)}</span>
@@ -330,7 +330,7 @@ export function TarefasTagsCloud({ items }: TarefasTagsCloudProps) {
                       ? 'w-[152px] justify-self-end whitespace-nowrap rounded-full bg-[hsl(var(--critical)/0.12)] px-3 py-1 text-center text-xs font-semibold text-[hsl(var(--critical))]'
                       : item.dueDate
                         ? 'w-[152px] justify-self-end whitespace-nowrap rounded-full bg-[hsl(var(--healthy)/0.14)] px-3 py-1 text-center text-xs font-semibold text-[hsl(var(--healthy))]'
-                        : 'w-[152px] justify-self-end whitespace-nowrap rounded-full bg-slate-200 px-3 py-1 text-center text-xs font-semibold text-slate-600'
+                        : 'w-[152px] justify-self-end whitespace-nowrap rounded-full bg-muted px-3 py-1 text-center text-xs font-semibold text-muted-foreground'
                   }
                 >
                   {getDueLabel(item)}

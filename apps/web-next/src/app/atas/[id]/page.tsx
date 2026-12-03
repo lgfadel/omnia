@@ -258,25 +258,23 @@ const AtaDetail = () => {
             </dl>
           </div>
 
-          <Button variant="outline" onClick={handleEdit} className="shrink-0 self-start">
-            <Edit className="mr-2 h-4 w-4" aria-hidden="true" />
+          <Button onClick={handleEdit} className="shrink-0 self-start">
+            <Edit className="h-4 w-4" aria-hidden="true" />
             Editar dados
           </Button>
         </header>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <div className="min-w-0 overflow-x-auto pb-1">
-            <TabsList aria-label="Seções da ata" className="min-w-max gap-4 sm:gap-6">
-              <TabsTrigger value="resumo" className="gap-2"><LayoutList className="h-4 w-4" aria-hidden="true" />Resumo</TabsTrigger>
-              <TabsTrigger value="transcricao" className="gap-2"><FileAudio className="h-4 w-4" aria-hidden="true" />Transcrição</TabsTrigger>
-              <TabsTrigger value="minuta" className="gap-2"><FileText className="h-4 w-4" aria-hidden="true" />Minuta</TabsTrigger>
-              <TabsTrigger value="anexos" className="gap-2"><Paperclip className="h-4 w-4" aria-hidden="true" />Anexos ({attachmentCount})</TabsTrigger>
-            </TabsList>
-          </div>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-5">
+          <TabsList aria-label="Seções da ata" className="grid grid-cols-2 sm:flex">
+            <TabsTrigger value="resumo" className="justify-start gap-2 sm:justify-center"><LayoutList className="h-4 w-4 shrink-0" aria-hidden="true" />Resumo</TabsTrigger>
+            <TabsTrigger value="transcricao" className="justify-start gap-2 sm:justify-center"><FileAudio className="h-4 w-4 shrink-0" aria-hidden="true" />Transcrição</TabsTrigger>
+            <TabsTrigger value="minuta" className="justify-start gap-2 sm:justify-center"><FileText className="h-4 w-4 shrink-0" aria-hidden="true" />Minuta</TabsTrigger>
+            <TabsTrigger value="anexos" className="justify-start gap-2 sm:justify-center"><Paperclip className="h-4 w-4 shrink-0" aria-hidden="true" />Anexos ({attachmentCount})</TabsTrigger>
+          </TabsList>
 
           <TabsContent value="resumo" className="space-y-6">
-            <Card className="shadow-none">
-              <CardHeader>
+            <Card className="overflow-hidden">
+              <CardHeader divided>
                 <CardTitle className="text-lg">Informações Gerais</CardTitle>
               </CardHeader>
               <CardContent className="space-y-5">
@@ -329,8 +327,8 @@ const AtaDetail = () => {
               </CardContent>
             </Card>
 
-            <Card className="shadow-none">
-              <CardHeader>
+            <Card className="overflow-hidden">
+              <CardHeader divided>
                 <CardTitle className="text-lg">Comentários ({ata.commentCount || 0})</CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
@@ -360,9 +358,9 @@ const AtaDetail = () => {
 
           <TabsContent value="anexos">
             <div className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Adicionar Anexos</CardTitle>
+              <Card className="overflow-hidden">
+                <CardHeader divided>
+                  <CardTitle className="text-lg">Adicionar Anexos</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <FileUploader 
@@ -374,9 +372,9 @@ const AtaDetail = () => {
                 </CardContent>
               </Card>
               
-              <Card>
-                <CardHeader>
-                  <CardTitle>Anexos da Ata</CardTitle>
+              <Card className="overflow-hidden">
+                <CardHeader divided>
+                  <CardTitle className="text-lg">Anexos da Ata</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <AttachmentsList 
@@ -403,7 +401,8 @@ const AtaDetail = () => {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction 
+            <AlertDialogAction
+              variant="destructive"
               onClick={async () => {
                 if (attachmentToDelete) {
                   const success = await removeAttachment(attachmentToDelete)

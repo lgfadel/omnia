@@ -200,7 +200,7 @@ export default function Crm() {
         </div>
 
         {/* Filtros */}
-        <div className="flex flex-col sm:flex-row gap-4">
+        <div className="flex flex-wrap items-center gap-4 rounded-lg border bg-card p-4 shadow-sm">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
             <Input
@@ -213,7 +213,7 @@ export default function Crm() {
           
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="w-10 h-10 p-0 flex items-center justify-center">
+              <Button variant="outline" size="icon" aria-label="Filtrar por status">
                 <Filter className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -237,7 +237,7 @@ export default function Crm() {
                       className="w-3 h-3 rounded-full" 
                       style={{ backgroundColor: status.color }}
                     />
-                    <span className="text-black">{status.name}</span>
+                    <span className="text-foreground">{status.name}</span>
                   </div>
                 </DropdownMenuCheckboxItem>
               ))}
@@ -331,7 +331,7 @@ export default function Crm() {
             <AlertDialogCancel onClick={() => setDeleteLeadId(null)}>
               Cancelar
             </AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteConfirm} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+            <AlertDialogAction onClick={handleDeleteConfirm} variant="destructive">
               Excluir
             </AlertDialogAction>
           </AlertDialogFooter>

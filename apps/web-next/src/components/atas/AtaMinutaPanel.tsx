@@ -214,7 +214,7 @@ export function AtaMinutaPanel({ ataId, ataTitle, onOpenTranscription }: AtaMinu
       </Alert>}
 
       {hasTranscription === false && (
-        <Alert><FileText className="h-4 w-4" /><AlertTitle>Comece pela transcrição</AlertTitle>
+        <Alert className="border-primary/30 bg-primary/5 [&>svg]:text-primary"><FileText className="h-4 w-4" /><AlertTitle>Comece pela transcrição</AlertTitle>
           <AlertDescription>Envie a gravação da assembleia na aba Transcrição. O texto será a base da minuta.</AlertDescription>
           {onOpenTranscription && <Button type="button" variant="outline" size="sm" className="mt-3" onClick={onOpenTranscription}>Ir para transcrição<ArrowRight className="ml-2 h-3.5 w-3.5" /></Button>}
         </Alert>
@@ -247,18 +247,18 @@ export function AtaMinutaPanel({ ataId, ataTitle, onOpenTranscription }: AtaMinu
       )}
 
       {showPreparation ? (
-        <div className="overflow-hidden rounded-xl border bg-card">
-          <div className="grid gap-8 p-5 sm:p-7 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10">
+        <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
+          <div className="grid gap-8 p-4 sm:p-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10">
             <section aria-labelledby={`${instructionsId}-documents`} className="min-w-0 space-y-5">
               <div className="flex items-center gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-primary">1</span>
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">1</span>
                 <h3 id={`${instructionsId}-documents`} className="text-sm font-semibold">Documentos de apoio <span className="ml-1 text-xs font-normal text-muted-foreground">Opcional</span></h3>
               </div>
               {documentUploader}
             </section>
             <section aria-labelledby={`${instructionsId}-heading`} className="min-w-0 space-y-5 border-t pt-7 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
               <div className="flex items-center gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-primary">2</span>
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">2</span>
                 <h3 id={`${instructionsId}-heading`} className="text-sm font-semibold">Oriente o agente <span className="ml-1 text-xs font-normal text-muted-foreground">Opcional</span></h3>
               </div>
               <div className="space-y-3">
@@ -271,7 +271,7 @@ export function AtaMinutaPanel({ ataId, ataTitle, onOpenTranscription }: AtaMinu
               </div>
             </section>
           </div>
-          <div className="flex flex-col gap-4 border-t bg-muted/40 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+          <div className="flex flex-col gap-4 border-t bg-muted p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <p className="flex items-start gap-2 text-sm text-muted-foreground">
               {hasReviewedTranscription ? <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> : <FileText className="mt-0.5 h-4 w-4 shrink-0" />}
               {isDocumentBusy ? 'Aguarde o envio dos documentos.' : hasReviewedTranscription ? 'Transcrição revisada. Tudo pronto para começar.' : hasTranscription ? 'A transcrição está disponível para gerar.' : 'Uma transcrição é necessária para começar.'}
@@ -283,11 +283,11 @@ export function AtaMinutaPanel({ ataId, ataTitle, onOpenTranscription }: AtaMinu
         </div>
       ) : (
         <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
-          <section aria-label="Documento da minuta" className="min-w-0 overflow-hidden rounded-xl border bg-card">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-6">
+          <section aria-label="Documento da minuta" className="min-w-0 overflow-hidden rounded-lg border bg-card shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-muted px-4 py-3 sm:px-6">
               <div className="flex gap-1">
-                <Button type="button" variant={mode === 'view' ? 'secondary' : 'ghost'} size="sm" disabled={isBusy} onClick={() => setMode('view')}><Eye className="mr-2 h-4 w-4" />Visualizar</Button>
-                <Button type="button" variant={mode === 'edit' ? 'secondary' : 'ghost'} size="sm" disabled={isBusy} onClick={() => { setDraftContent(minuta?.content ?? ''); setMode('edit') }}><Pencil className="mr-2 h-4 w-4" />Editar texto</Button>
+                <Button type="button" variant={mode === 'view' ? 'default' : 'ghost'} aria-pressed={mode === 'view'} size="sm" disabled={isBusy} onClick={() => setMode('view')}><Eye className="h-4 w-4" />Visualizar</Button>
+                <Button type="button" variant={mode === 'edit' ? 'default' : 'ghost'} aria-pressed={mode === 'edit'} size="sm" disabled={isBusy} onClick={() => { setDraftContent(minuta?.content ?? ''); setMode('edit') }}><Pencil className="h-4 w-4" />Editar texto</Button>
               </div>
               <div className="flex flex-wrap gap-1">
                 {mode === 'edit' ? <>
@@ -309,8 +309,8 @@ export function AtaMinutaPanel({ ataId, ataTitle, onOpenTranscription }: AtaMinu
           </section>
 
           <aside aria-label="Revisão da minuta" className="min-w-0 space-y-5">
-            <section className="overflow-hidden rounded-xl border bg-card">
-              <div className="space-y-2 border-b px-5 py-4">
+            <section className="overflow-hidden rounded-lg border bg-card shadow-sm">
+              <div className="space-y-2 border-b bg-muted px-5 py-4">
                 <h3 className="flex items-center gap-2 text-sm font-semibold"><MessageSquare className="h-4 w-4 text-primary" />Ajuste com o agente</h3>
                 <p className="text-xs leading-relaxed text-muted-foreground">Peça uma correção. Cada ajuste fica salvo em uma nova versão.</p>
               </div>
@@ -319,15 +319,15 @@ export function AtaMinutaPanel({ ataId, ataTitle, onOpenTranscription }: AtaMinu
                 <AtaMinutaChat messages={messages} initialContent={initialContent} initialVersionId={versions.find((version) => version.origin === 'generation')?.id} isSending={isGenerating} disabled={!canSendChat} onSend={(instruction) => void run(instruction)} />
               </div>
             </section>
-            <details className="group rounded-xl border bg-card">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-5 py-4 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+            <details className="group rounded-lg border bg-card shadow-sm">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-5 py-4 text-sm font-medium text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
                 <span className="flex items-center gap-2"><FileText className="h-4 w-4 text-muted-foreground" />Documentos de apoio <span className="text-xs text-muted-foreground">({documents.length})</span></span>
                 <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" />
               </summary>
               <div className="border-t p-5">{documentUploader}</div>
             </details>
-            {versions.length > 0 && <details className="group rounded-xl border bg-card">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-5 py-4 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+            {versions.length > 0 && <details className="group rounded-lg border bg-card shadow-sm">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-5 py-4 text-sm font-medium text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
                 <span className="flex items-center gap-2"><History className="h-4 w-4 text-muted-foreground" />Histórico de versões <span className="text-xs text-muted-foreground">({versions.length})</span></span>
                 <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" />
               </summary>

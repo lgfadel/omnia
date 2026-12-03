@@ -255,7 +255,7 @@ export function MaloteHistory({ batches, condominiums, canResolveDelivery, onRet
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleting}>Cancelar</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              variant="destructive"
               disabled={deleting}
               onClick={async (event) => {
                 event.preventDefault()

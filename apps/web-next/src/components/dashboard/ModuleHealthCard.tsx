@@ -19,7 +19,7 @@ export function ModuleHealthCard({
   details,
 }: ModuleHealthCardProps) {
   return (
-    <Card className="group relative overflow-hidden rounded-[30px] border-white/70 bg-white/82 p-6 shadow-[0_24px_70px_-42px_rgba(15,23,42,0.45)] backdrop-blur">
+    <Card className="group relative overflow-hidden rounded-[30px] border-border bg-card p-6 shadow-[0_24px_70px_-42px_rgba(15,23,42,0.45)] backdrop-blur">
       <div
         aria-hidden
         className="absolute inset-x-0 top-0 h-1.5"

@@ -121,7 +121,7 @@ export function CommentInput({ onSubmit, loading }: CommentInputProps) {
 
   return (
     <div className="flex gap-3">
-      <Avatar className="w-8 h-8">
+      <Avatar className="h-8 w-8 shrink-0">
         <AvatarFallback 
           className="text-xs text-white font-medium"
           style={{ 
@@ -134,7 +134,7 @@ export function CommentInput({ onSubmit, loading }: CommentInputProps) {
         </AvatarFallback>
       </Avatar>
       
-      <div className="flex-1 space-y-2">
+      <div className="min-w-0 flex-1 space-y-2">
         <Textarea
           ref={textareaRef}
           value={body}
@@ -182,34 +182,34 @@ export function CommentInput({ onSubmit, loading }: CommentInputProps) {
           </div>
         )}
         
-        <div className="flex justify-between items-center">
-          <div className="flex items-center gap-2">
-            <p className="text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <p className="hidden text-xs text-muted-foreground sm:block">
               Ctrl+Enter para enviar • Ctrl+V para colar imagens
             </p>
             
-            <div className="relative">
-              <Input
-                ref={fileInputRef}
-                type="file"
-                multiple
-                className="absolute inset-0 opacity-0 cursor-pointer"
-                onChange={handleFileUpload}
-                disabled={loading || uploading}
-              />
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                className="h-6 w-6 p-0"
-                disabled={loading || uploading}
-              >
-                <Paperclip className="w-4 h-4" />
-              </Button>
-            </div>
+            <Input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              className="hidden"
+              onChange={handleFileUpload}
+              disabled={loading || uploading}
+            />
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              className="h-9 w-9 shrink-0"
+              aria-label="Anexar arquivos ao comentário"
+              disabled={loading || uploading}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Paperclip aria-hidden="true" />
+            </Button>
           </div>
           
-          <div className="flex gap-2">
+          <div className="ml-auto flex flex-wrap justify-end gap-2">
             <Button
               onClick={handleCancel}
               disabled={loading || (!body.trim() && attachments.length === 0)}
@@ -223,7 +223,7 @@ export function CommentInput({ onSubmit, loading }: CommentInputProps) {
               disabled={(!body.trim() && attachments.length === 0) || loading || uploading}
               size="sm"
             >
-              <Send className="w-4 h-4 mr-2" />
+              <Send aria-hidden="true" />
               {(loading || uploading) ? "Enviando..." : "Comentar"}
             </Button>
           </div>

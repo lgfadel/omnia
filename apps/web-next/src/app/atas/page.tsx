@@ -364,7 +364,7 @@ const Atas = () => {
         </div>
 
         {/* Filters */}
-        <div className="bg-white rounded-lg border p-6 mb-6">
+        <div className="mb-6 rounded-lg border bg-card p-4 shadow-sm sm:p-6">
           <div className="flex flex-col lg:flex-row gap-4">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
@@ -382,9 +382,10 @@ const Atas = () => {
                   <Button 
                     variant="outline" 
                     size="sm"
-                    className="h-10 px-3 flex items-center justify-center transition-all duration-200 bg-gray-50 border-gray-200 text-gray-500 hover:bg-gray-100"
+                    className="h-10 px-3"
+                    aria-label="Filtrar por status"
                   >
-                    <Filter className="w-4 h-4" />
+                    <Filter className="w-4 h-4" aria-hidden="true" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-56">
@@ -442,7 +443,7 @@ const Atas = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border overflow-hidden">
+        <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
           {loading ? (
             <div className="text-center py-12 text-muted-foreground">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>

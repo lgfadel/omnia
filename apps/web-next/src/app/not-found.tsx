@@ -19,7 +19,7 @@ export default function NotFound() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
+    <div className="min-h-screen flex items-center justify-center bg-canvas">
       <div className="text-center space-y-6 p-8">
         <div className="space-y-2">
           <h1 className="text-9xl font-bold text-muted-foreground">404</h1>

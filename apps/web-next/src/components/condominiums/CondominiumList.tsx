@@ -172,7 +172,7 @@ export function CondominiumList({ condominiums, onEdit, onDelete, onCreate, isLo
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={handleDeleteCancel}>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteConfirm}>Excluir</AlertDialogAction>
+            <AlertDialogAction variant="destructive" onClick={handleDeleteConfirm}>Excluir</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

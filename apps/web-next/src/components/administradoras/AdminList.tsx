@@ -88,7 +88,7 @@ function AdminItem({ administradora, onEdit, onDelete, isLoading }: AdminItemPro
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-red-600 hover:bg-red-700">
+            <AlertDialogAction onClick={handleDelete} variant="destructive">
               Excluir
             </AlertDialogAction>
           </AlertDialogFooter>

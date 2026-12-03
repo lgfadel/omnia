@@ -132,25 +132,25 @@ export function CrmLeadsTable({ leads, onEdit, onDelete }: CrmLeadsTableProps) {
     <div className="bg-card rounded-lg border shadow-sm overflow-hidden">
       <div className="overflow-x-auto">
         <table className="min-w-[800px] w-full">
-          <thead>
-            <tr className="border-b border-gray-200">
-              <th className="text-left py-3 px-4 font-medium text-gray-900">Condomínio</th>
-              <th className="text-left py-3 px-4 font-medium text-gray-900">Data Criação</th>
-              <th className="text-left py-3 px-4 font-medium text-gray-900">Responsável</th>
-              <th className="text-left py-3 px-4 font-medium text-gray-900">Origem</th>
-              <th className="text-left py-3 px-4 font-medium text-gray-900">Status</th>
-              <th className="text-left py-3 px-4 font-medium text-gray-900">Ações</th>
+          <thead className="bg-muted">
+            <tr className="border-b">
+              <th className="text-left py-3 px-4 font-semibold text-muted-foreground">Condomínio</th>
+              <th className="text-left py-3 px-4 font-semibold text-muted-foreground">Data Criação</th>
+              <th className="text-left py-3 px-4 font-semibold text-muted-foreground">Responsável</th>
+              <th className="text-left py-3 px-4 font-semibold text-muted-foreground">Origem</th>
+              <th className="text-left py-3 px-4 font-semibold text-muted-foreground">Status</th>
+              <th className="text-left py-3 px-4 font-semibold text-muted-foreground">Ações</th>
             </tr>
           </thead>
           <tbody>
             {sortedGroups.map((group) => (
               <React.Fragment key={group.name}>
                 {/* Linha do grupo */}
-                <tr className="bg-muted/10">
+                <tr className="border-b bg-muted/60">
                   <td colSpan={9} className="p-0">
                     <button
                        onClick={() => toggleGroup(group.name)}
-                       className="flex items-center justify-between w-full text-left p-2 md:p-4 hover:bg-muted/20 transition-colors"
+                       className="flex items-center justify-between w-full text-left p-2 md:p-4 hover:bg-primary/5 transition-colors"
                      >
                       <div className="flex items-center gap-3">
                         <ChevronDown 
@@ -164,8 +164,7 @@ export function CrmLeadsTable({ leads, onEdit, onDelete }: CrmLeadsTableProps) {
                             style={{ backgroundColor: group.color }}
                           />
                           <h3 
-                            className="text-sm uppercase tracking-wider"
-                            style={{ color: group.color }}
+                            className="text-sm font-medium uppercase tracking-wider text-foreground"
                           >
                             {group.name}
                           </h3>
@@ -182,7 +181,7 @@ export function CrmLeadsTable({ leads, onEdit, onDelete }: CrmLeadsTableProps) {
                 {!collapsedGroups.has(group.name) && group.leads.map((lead, index) => (
                   <tr 
                     key={lead.id} 
-                    className={`hover:bg-muted/20 transition-colors ${
+                    className={`hover:bg-primary/5 transition-colors ${
                       index !== group.leads.length - 1 ? 'border-b border-border/50' : ''
                     }`}
                   >
@@ -333,7 +332,7 @@ export function CrmLeadsTable({ leads, onEdit, onDelete }: CrmLeadsTableProps) {
                                <Button
                                  variant="ghost"
                                  size="sm"
-                                 className="h-auto p-1 hover:bg-gray-100 flex items-center gap-2"
+                                 className="h-auto p-1 hover:bg-muted flex items-center gap-2"
                                  onClick={(e) => e.stopPropagation()}
                                >
                                  <div 
@@ -343,7 +342,7 @@ export function CrmLeadsTable({ leads, onEdit, onDelete }: CrmLeadsTableProps) {
                                  <span className="text-sm text-foreground truncate">
                                    {lead.origem?.name || 'N/A'}
                                  </span>
-                                 <ChevronDown className="h-3 w-3 text-gray-400 flex-shrink-0" />
+                                 <ChevronDown className="h-3 w-3 text-muted-foreground flex-shrink-0" />
                                </Button>
                              </DropdownMenuTrigger>
                              <DropdownMenuContent align="start" className="w-48">
@@ -360,7 +359,7 @@ export function CrmLeadsTable({ leads, onEdit, onDelete }: CrmLeadsTableProps) {
                                      }}
                                      className={cn(
                                        "flex items-center gap-2",
-                                       isSelected && "bg-gray-100"
+                                       isSelected && "bg-muted"
                                      )}
                                    >
                                      <div 
@@ -381,7 +380,7 @@ export function CrmLeadsTable({ leads, onEdit, onDelete }: CrmLeadsTableProps) {
                      <td className="p-2 md:p-4 w-[18%]">
                        <div onClick={(e) => e.stopPropagation()}>
                          {updatingStatusId === lead.id ? (
-                           <div className="flex items-center gap-2 px-3 py-1 rounded-full text-sm bg-gray-100">
+                           <div className="flex items-center gap-2 px-3 py-1 rounded-full text-sm bg-muted">
                              <div className="w-3 h-3 rounded-full bg-gray-400 animate-pulse" />
                              <span>Atualizando...</span>
                            </div>
@@ -393,13 +392,13 @@ export function CrmLeadsTable({ leads, onEdit, onDelete }: CrmLeadsTableProps) {
                                  className="h-auto p-0 hover:bg-transparent"
                                  onClick={(e) => e.stopPropagation()}
                                >
-                                 <div className="flex items-center gap-2 px-3 py-1 rounded-full text-sm cursor-pointer hover:bg-gray-50 transition-colors">
+                                 <div className="flex items-center gap-2 px-3 py-1 rounded-full text-sm cursor-pointer hover:bg-primary/5 transition-colors">
                                     <div 
                                       className="w-3 h-3 rounded-full flex-shrink-0" 
                                       style={{ backgroundColor: statuses.find(s => s.id === lead.status)?.color || '#6b7280' }}
                                     />
-                                    <span className="text-black">{statuses.find(s => s.id === lead.status)?.name || 'Status não encontrado'}</span>
-                                    <ChevronDown className="w-3 h-3 text-gray-500" />
+                                    <span className="text-foreground">{statuses.find(s => s.id === lead.status)?.name || 'Status não encontrado'}</span>
+                                    <ChevronDown className="w-3 h-3 text-muted-foreground" />
                                   </div>
                                </Button>
                              </DropdownMenuTrigger>
@@ -417,7 +416,7 @@ export function CrmLeadsTable({ leads, onEdit, onDelete }: CrmLeadsTableProps) {
                                      }}
                                      className={cn(
                                        "flex items-center gap-2",
-                                       isSelected && "bg-gray-100"
+                                       isSelected && "bg-muted"
                                      )}
                                    >
                                      <div 
@@ -437,46 +436,58 @@ export function CrmLeadsTable({ leads, onEdit, onDelete }: CrmLeadsTableProps) {
                      {/* Ações */}
                      <td className="p-2 md:p-4 w-[12%]">
                        <div className="flex items-center gap-1 justify-end">
-                         <button
+                         <Button
+                           type="button"
+                           variant="ghost"
+                           aria-label="Comentários"
                            onClick={(e) => {
                              e.stopPropagation();
                              // Lógica para comentários
                            }}
-                           className="flex items-center gap-1 text-foreground hover:bg-gray-100 p-1 rounded"
+                           className="h-8 px-2"
                          >
                            <MessageCircle className="w-3 h-3" />
                            <span className="text-xs">{lead.comment_count || 0}</span>
-                         </button>
-                         <button
+                         </Button>
+                         <Button
+                           type="button"
+                           variant="ghost"
+                           aria-label="Editar"
                            onClick={(e) => {
                              e.stopPropagation();
                              onEdit(lead);
                            }}
-                           className="text-muted-foreground hover:text-primary hover:bg-gray-100 p-1 rounded"
+                           className="h-8 w-8 p-0"
                          >
                            <Edit className="w-4 h-4" />
-                         </button>
-                         <button
+                         </Button>
+                         <Button
+                           type="button"
+                           variant="ghost"
+                           aria-label="Ver detalhes"
                            onClick={(e) => {
                              e.stopPropagation();
                              router.push(`/crm/${lead.id}`);
                            }}
-                           className="text-muted-foreground hover:text-primary hover:bg-gray-100 p-1 rounded"
+                           className="h-8 w-8 p-0"
                          >
                            <Eye className="w-4 h-4" />
-                         </button>
+                         </Button>
                          {isAdmin() && (
-                           <button
+                           <Button
+                             type="button"
+                             variant="ghost"
+                             aria-label="Excluir"
                              onClick={(e) => {
                                e.stopPropagation();
                                if (window.confirm('Tem certeza que deseja eliminar este lead?')) {
                                  onDelete(lead.id);
                                }
                              }}
-                             className="text-muted-foreground hover:text-destructive hover:bg-gray-100 p-1 rounded"
+                             className="h-8 w-8 p-0 text-destructive hover:bg-destructive/10"
                            >
                              <Trash2 className="w-4 h-4" />
-                           </button>
+                           </Button>
                          )}
                        </div>
                      </td>

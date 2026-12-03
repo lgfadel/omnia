@@ -181,7 +181,7 @@ export default function MalotesPage() {
     <BreadcrumbOmnia items={[{ label: 'Malotes', isActive: true }]} />
     <section className="border-b border-primary/15 pb-6"><h1 className="text-3xl font-semibold tracking-tight">Malotes digitais</h1></section>
     <Tabs defaultValue="novo" className="space-y-6">
-      <TabsList>
+      <TabsList aria-label="Seções de malotes">
         <TabsTrigger value="novo">Novo envio</TabsTrigger>
         <TabsTrigger value="historico">Histórico</TabsTrigger>
       </TabsList>

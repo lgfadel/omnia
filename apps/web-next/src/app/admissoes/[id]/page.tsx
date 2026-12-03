@@ -120,7 +120,7 @@ export default function AdmissaoDetail() {
 
   return (
     <Layout>
-      <div className="container mx-auto py-8 space-y-6">
+      <div className="min-w-0 space-y-6">
         <BreadcrumbOmnia 
           items={[
             { label: "Início", href: "/" },
@@ -129,41 +129,40 @@ export default function AdmissaoDetail() {
           ]}
         />
         
-        <div className="flex items-center justify-between">
-          <div className="space-y-1">
-            <div className="flex items-center gap-3">
+        <header className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-3">
               {admissao.ticketId != null && (
                 <span className="text-sm font-mono bg-muted px-2 py-1 rounded">
                   #{admissao.ticketId}
                 </span>
               )}
-              <h1 className="text-2xl font-bold tracking-tight">{admissao.title}</h1>
+              <h1 className="break-words text-2xl font-semibold tracking-tight sm:text-3xl">{admissao.title}</h1>
             </div>
             <p className="text-muted-foreground">
               Criado em {format(admissao.createdAt, "d 'de' MMMM 'de' yyyy", { locale: ptBR })}
             </p>
           </div>
           <div className="flex gap-2">
-            <Link href={`/admissoes/${admissao.id}/edit`}>
-              <Button variant="outline" size="sm">
-                <Edit className="h-4 w-4 mr-2" />
+            <Button asChild>
+              <Link href={`/admissoes/${admissao.id}/edit`}>
+                <Edit aria-hidden="true" />
                 Editar
-              </Button>
-            </Link>
+              </Link>
+            </Button>
             <Button 
               variant="outline"
-              size="sm"
               onClick={handleDelete}
-              className="text-destructive hover:text-destructive"
+              className="border-destructive/80 text-destructive hover:bg-destructive/5"
             >
-              <Trash2 className="h-4 w-4 mr-2" />
+              <Trash2 aria-hidden="true" />
               Deletar
             </Button>
           </div>
-        </div>
+        </header>
 
         <Tabs defaultValue="resumo" className="space-y-6">
-          <TabsList>
+          <TabsList aria-label="Seções da admissão">
             <TabsTrigger value="resumo">Resumo</TabsTrigger>
             <TabsTrigger value="anexos">
               Anexos ({admissao.attachmentCount || 0})
@@ -174,8 +173,8 @@ export default function AdmissaoDetail() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2 space-y-6">
                 <Card>
-                  <CardHeader>
-                    <CardTitle>Descrição</CardTitle>
+                  <CardHeader divided>
+                    <CardTitle className="text-lg">Descrição</CardTitle>
                   </CardHeader>
                   <CardContent>
                     {admissao.description ? (
@@ -187,8 +186,8 @@ export default function AdmissaoDetail() {
                 </Card>
 
                 <Card>
-                  <CardHeader>
-                    <CardTitle>Comentários ({admissao.commentCount})</CardTitle>
+                  <CardHeader divided>
+                    <CardTitle className="text-lg">Comentários ({admissao.commentCount})</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <AdmissaoCommentsList 
@@ -201,8 +200,8 @@ export default function AdmissaoDetail() {
 
               <div className="space-y-6">
                 <Card>
-                  <CardHeader>
-                    <CardTitle>Detalhes</CardTitle>
+                  <CardHeader divided>
+                    <CardTitle className="text-lg">Detalhes</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="space-y-2">
@@ -296,8 +295,8 @@ export default function AdmissaoDetail() {
           <TabsContent value="anexos">
             <div className="space-y-6">
               <Card>
-                <CardHeader>
-                  <CardTitle>Anexos</CardTitle>
+                <CardHeader divided>
+                  <CardTitle className="text-lg">Anexos</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <AdmissaoAttachmentsList admissaoId={admissao.id} />

@@ -117,7 +117,7 @@ export function AtasStatusBoard({
 
   return (
     <>
-      <Card className="rounded-[30px] border-white/70 bg-white/86 p-6 shadow-[0_24px_70px_-46px_rgba(15,23,42,0.42)]">
+      <Card className="rounded-[30px] border-border bg-card p-6 shadow-[0_24px_70px_-46px_rgba(15,23,42,0.42)]">
         <div className="space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-2">
@@ -145,13 +145,13 @@ export function AtasStatusBoard({
                     type="button"
                     variant="outline"
                     size="icon"
-                    className="h-11 w-11 rounded-2xl border-white bg-[hsl(var(--surface-tint))] shadow-none"
+                    className="h-11 w-11 rounded-2xl shadow-none"
                     aria-label="Filtrar atas por responsável"
                   >
                     <Filter className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-64 rounded-2xl border-white bg-white p-2">
+                <DropdownMenuContent align="end" className="w-64 rounded-2xl border-border bg-popover p-2">
                   <DropdownMenuLabel>Responsável</DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuRadioGroup value={responsibleFilter} onValueChange={setResponsibleFilter}>
@@ -193,7 +193,7 @@ export function AtasStatusBoard({
       </Card>
 
       <Dialog open={Boolean(selectedStatus)} onOpenChange={(open) => !open && setSelectedStatus(null)}>
-        <DialogContent className="max-w-3xl rounded-[28px] border-white bg-white p-0">
+        <DialogContent className="max-w-3xl rounded-[28px] border-border bg-card p-0">
           <DialogHeader className="border-b border-border/60 px-6 py-5">
             <DialogTitle className="sr-only">
               Atas no status {selectedStatus}
@@ -222,7 +222,7 @@ export function AtasStatusBoard({
                 key={item.id}
                 type="button"
                 onClick={() => router.push(`/atas/${item.id}`)}
-                className="grid w-full grid-cols-[minmax(0,1fr)_110px_36px_152px] items-center gap-4 rounded-2xl bg-slate-100 px-4 py-3 text-left transition hover:bg-slate-200/80"
+                className="grid w-full grid-cols-[minmax(0,1fr)_110px_36px_152px] items-center gap-4 rounded-2xl bg-muted px-4 py-3 text-left transition hover:bg-primary/10"
               >
                 <p className="truncate text-sm font-semibold text-foreground">
                   {item.code ? `${item.code} · ` : ''}{item.title}

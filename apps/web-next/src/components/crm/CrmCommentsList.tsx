@@ -288,9 +288,9 @@ export const CrmCommentsList = ({ leadId, onCommentsChange }: CrmCommentsListPro
                               </AlertDialogHeader>
                               <AlertDialogFooter>
                                 <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                                <AlertDialogAction 
+                                <AlertDialogAction
                                   onClick={() => handleDeleteComment(comment.id)}
-                                  className="bg-red-600 hover:bg-red-700"
+                                  variant="destructive"
                                 >
                                   Excluir
                                 </AlertDialogAction>
@@ -341,7 +341,7 @@ export const CrmCommentsList = ({ leadId, onCommentsChange }: CrmCommentsListPro
                           return (
                             <div
                               key={attachment.id}
-                              className="flex items-center space-x-2 p-2 bg-gray-50 rounded-md cursor-pointer hover:bg-gray-100 transition-colors"
+                              className="flex items-center space-x-2 p-2 bg-muted rounded-md cursor-pointer hover:bg-primary/5 transition-colors"
                               onClick={() => handleAttachmentClick(attachment)}
                             >
                               <IconComponent className="h-4 w-4 text-gray-500 flex-shrink-0" />

@@ -142,8 +142,8 @@ export function AtaForm({
   return (
      <>
        <Card className="w-full max-w-4xl mx-auto">
-      <CardHeader>
-        <CardTitle>{ata ? 'Editar Ata' : 'Nova Ata'}</CardTitle>
+      <CardHeader divided>
+        <CardTitle className="text-lg">{ata ? 'Editar Ata' : 'Nova Ata'}</CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-6">

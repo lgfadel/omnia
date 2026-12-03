@@ -528,7 +528,7 @@ export default function BalancetesPage() {
         <h1 className="text-3xl font-bold text-foreground">Balancetes</h1>
 
         <Tabs defaultValue="lista" className="space-y-6">
-          <TabsList>
+          <TabsList aria-label="Seções de balancetes">
             <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
             <TabsTrigger value="lista">Lista</TabsTrigger>
             <TabsTrigger value="protocolos">Protocolos</TabsTrigger>
@@ -553,7 +553,7 @@ export default function BalancetesPage() {
                     placeholder="Buscar balancetes..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10 h-10 bg-gray-50 border-gray-200 text-gray-700 placeholder:text-gray-500"
+                    className="pl-10 h-10 bg-background"
                   />
                 </div>
                 {euroFilterControl}
@@ -562,7 +562,7 @@ export default function BalancetesPage() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-10 px-3 flex items-center gap-2 bg-gray-50 border-gray-200 text-gray-500 hover:bg-gray-100"
+                      className="h-10 px-3"
                     >
                       <Filter className="w-4 h-4" />
                       <span className="text-xs font-medium">Filtros</span>
@@ -616,7 +616,7 @@ export default function BalancetesPage() {
                 </Button>
               </div>
 
-              <div className="bg-white rounded-lg border overflow-hidden">
+              <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
                 {loading ? (
                   <div className="text-center py-12 text-muted-foreground">
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
@@ -701,7 +701,7 @@ export default function BalancetesPage() {
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteConfirm}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              variant="destructive"
             >
               Excluir
             </AlertDialogAction>

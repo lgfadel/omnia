@@ -67,7 +67,7 @@ const CustomTooltip = ({ active, payload }: TooltipProps) => {
   const percentage = ((data.value / data.totalValue) * 100).toFixed(1)
 
   return (
-    <div className="rounded-2xl border border-border/70 bg-white px-3 py-2 text-sm shadow-xl">
+    <div className="rounded-2xl border border-border/70 bg-popover px-3 py-2 text-sm shadow-xl">
       <p className="font-semibold" style={{ color: data.color }}>
         {data.name}
       </p>
@@ -122,7 +122,7 @@ export function TarefasPriorityCard({ items }: TarefasPriorityCardProps) {
 
   return (
     <>
-      <Card className="rounded-[28px] border-white/70 bg-white/85 p-5 shadow-[0_18px_60px_-40px_rgba(15,23,42,0.38)]">
+      <Card className="rounded-[28px] border-border bg-card p-5 shadow-[0_18px_60px_-40px_rgba(15,23,42,0.38)]">
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
             <h3 className="text-lg font-semibold tracking-tight text-foreground">Prioridade das tarefas ativas</h3>
@@ -189,7 +189,7 @@ export function TarefasPriorityCard({ items }: TarefasPriorityCardProps) {
       </Card>
 
       <Dialog open={Boolean(selectedPriority)} onOpenChange={(open) => !open && setSelectedPriority(null)}>
-        <DialogContent className="max-w-3xl rounded-[28px] border-white bg-white p-0">
+        <DialogContent className="max-w-3xl rounded-[28px] border-border bg-card p-0">
           <DialogHeader className="border-b border-border/60 px-6 py-5">
             <DialogTitle className="sr-only">
               Tarefas na prioridade {selectedPriorityMeta?.label}
@@ -216,7 +216,7 @@ export function TarefasPriorityCard({ items }: TarefasPriorityCardProps) {
                 key={item.id}
                 type="button"
                 onClick={() => router.push(`/tarefas/${item.id}`)}
-                className="grid w-full grid-cols-[minmax(0,1fr)_110px_36px_152px] items-center gap-4 rounded-2xl bg-slate-100 px-4 py-3 text-left transition hover:bg-slate-200/80"
+                className="grid w-full grid-cols-[minmax(0,1fr)_110px_36px_152px] items-center gap-4 rounded-2xl bg-muted px-4 py-3 text-left transition hover:bg-primary/10"
               >
                 <p className="truncate text-sm font-semibold text-foreground">{item.title}</p>
                 <span className="shrink-0 text-sm text-muted-foreground">{formatDueDate(item.dueDate)}</span>
@@ -241,7 +241,7 @@ export function TarefasPriorityCard({ items }: TarefasPriorityCardProps) {
                       ? 'w-[152px] justify-self-end whitespace-nowrap rounded-full bg-[hsl(var(--critical)/0.12)] px-3 py-1 text-center text-xs font-semibold text-[hsl(var(--critical))]'
                       : item.dueDate
                         ? 'w-[152px] justify-self-end whitespace-nowrap rounded-full bg-[hsl(var(--healthy)/0.14)] px-3 py-1 text-center text-xs font-semibold text-[hsl(var(--healthy))]'
-                        : 'w-[152px] justify-self-end whitespace-nowrap rounded-full bg-slate-200 px-3 py-1 text-center text-xs font-semibold text-slate-600'
+                        : 'w-[152px] justify-self-end whitespace-nowrap rounded-full bg-muted px-3 py-1 text-center text-xs font-semibold text-muted-foreground'
                   }
                 >
                   {getDueLabel(item)}

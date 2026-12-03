@@ -182,8 +182,8 @@ export function TicketForm({ ticket, users, onSubmit, loading }: TicketFormProps
 
   return (
     <Card className="w-full max-w-4xl mx-auto">
-      <CardHeader>
-        <CardTitle>{ticket ? 'Editar Tarefa' : 'Nova Tarefa'}</CardTitle>
+      <CardHeader divided>
+        <CardTitle className="text-lg">{ticket ? 'Editar Tarefa' : 'Nova Tarefa'}</CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-6">

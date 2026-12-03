@@ -419,13 +419,13 @@ export function AtaTranscriptionPanel({ ataId, onGenerateMinuta }: AtaTranscript
           </div>
           {job && <AtaTranscriptionStatus status={job.status} isReviewed={isReviewed} />}
         </div>
-        <ol aria-label="Etapas da transcrição" className={`grid ${isTextSource ? 'grid-cols-2' : 'grid-cols-3'} gap-2 rounded-xl border bg-muted/15 p-3 sm:gap-5 sm:p-4`}>
+        <ol aria-label="Etapas da transcrição" className={`grid ${isTextSource ? 'grid-cols-2' : 'grid-cols-3'} gap-2 rounded-lg border bg-card p-3 shadow-sm sm:gap-5 sm:p-4`}>
           {stageLabels.map((label, index) => {
             const complete = index < stageIndex || (index === reviewStageIndex && job?.status === 'completed' && isReviewed)
             const current = index === stageIndex && !complete
             return (
               <li key={label} aria-current={current ? 'step' : undefined} className={`flex min-w-0 flex-col items-start gap-2 text-xs sm:flex-row sm:items-center sm:text-sm ${complete || current ? 'text-foreground' : 'text-muted-foreground'}`}>
-                <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs ${current ? 'border-foreground bg-foreground text-background' : complete ? 'border-border bg-background' : 'border-border'}`}>
+                <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs ${current ? 'border-primary bg-primary text-primary-foreground' : complete ? 'border-primary/30 bg-primary/5 text-primary' : 'border-border'}`}>
                   {complete ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : index + 1}
                 </span>
                 <span className={current ? 'font-medium' : ''}>{label}</span>
@@ -461,10 +461,10 @@ export function AtaTranscriptionPanel({ ataId, onGenerateMinuta }: AtaTranscript
       />}
 
       {hasLoaded && !job && <div role="group" aria-label="Origem da transcrição" className="flex flex-wrap gap-2">
-        <Button type="button" variant={sourceType === 'audio' ? 'secondary' : 'outline'} aria-pressed={sourceType === 'audio'} disabled={isBusy} onClick={() => { setSourceType('audio'); setError(null) }}>
+        <Button type="button" variant={sourceType === 'audio' ? 'default' : 'outline'} aria-pressed={sourceType === 'audio'} disabled={isBusy} onClick={() => { setSourceType('audio'); setError(null) }}>
           <FileAudio className="h-4 w-4" aria-hidden="true" />Transcrever áudio
         </Button>
-        <Button type="button" variant={sourceType === 'text_import' ? 'secondary' : 'outline'} aria-pressed={sourceType === 'text_import'} disabled={isBusy} onClick={() => { setSourceType('text_import'); setRecordings([]); setError(null) }}>
+        <Button type="button" variant={sourceType === 'text_import' ? 'default' : 'outline'} aria-pressed={sourceType === 'text_import'} disabled={isBusy} onClick={() => { setSourceType('text_import'); setRecordings([]); setError(null) }}>
           <FileText className="h-4 w-4" aria-hidden="true" />Importar transcrição
         </Button>
       </div>}
@@ -493,10 +493,10 @@ export function AtaTranscriptionPanel({ ataId, onGenerateMinuta }: AtaTranscript
       {isSelectingReplacement && !isJobActive && <Button type="button" variant="ghost" disabled={isBusy} onClick={() => { setIsSelectingReplacement(false); setRecordings([]); setError(null) }}>Cancelar nova gravação</Button>}
 
       {job && isJobActive && progress && (
-        <Card className="space-y-6 p-5 shadow-none sm:p-7">
+        <Card className="space-y-6 p-5 sm:p-7">
           <div className="flex min-w-0 items-start gap-4">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border bg-muted/25">
-              <FileAudio className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border bg-primary/5 text-primary">
+              <FileAudio className="h-5 w-5" aria-hidden="true" />
             </span>
             <div className="min-w-0 space-y-1">
               <h3 className="break-words text-base font-medium">{job.originalFilename}</h3>
@@ -585,7 +585,7 @@ export function AtaTranscriptionPanel({ ataId, onGenerateMinuta }: AtaTranscript
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Manter transcrição</AlertDialogCancel>
-            <AlertDialogAction onClick={() => void handleDiscard()}>Descartar</AlertDialogAction>
+            <AlertDialogAction variant="destructive" onClick={() => void handleDiscard()}>Descartar</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

@@ -19,11 +19,16 @@ Card.displayName = "Card"
 
 const CardHeader = React.forwardRef<
   HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
+  React.HTMLAttributes<HTMLDivElement> & { divided?: boolean }
+>(({ className, divided, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex flex-col space-y-1.5 p-6", className)}
+    data-card-divider={divided ? "" : undefined}
+    className={cn(
+      "flex flex-col space-y-1.5 p-6",
+      divided && "rounded-t-[inherit] border-b bg-muted px-4 py-4 sm:px-6",
+      className
+    )}
     {...props}
   />
 ))
@@ -60,7 +65,15 @@ const CardContent = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("p-6 pt-0", className)} {...props} />
+  <div
+    ref={ref}
+    className={cn(
+      "p-6 pt-0",
+      "[&:where([data-card-divider]+*)]:p-4 sm:[&:where([data-card-divider]+*)]:p-6",
+      className
+    )}
+    {...props}
+  />
 ))
 CardContent.displayName = "CardContent"
 

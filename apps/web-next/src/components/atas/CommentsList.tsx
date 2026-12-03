@@ -231,7 +231,7 @@ export function CommentsList({ comments, onDeleteComment, onUpdateComment }: Com
                           <AlertDialogCancel>Cancelar</AlertDialogCancel>
                           <AlertDialogAction
                             onClick={() => onDeleteComment?.(comment.id)}
-                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                            variant="destructive"
                           >
                             Deletar
                           </AlertDialogAction>

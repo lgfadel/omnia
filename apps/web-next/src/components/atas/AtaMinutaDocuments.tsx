@@ -106,14 +106,14 @@ export function AtaMinutaDocuments({ documents, disabled, onUpload, onDelete, on
       </div>
       <Input ref={inputRef} type="file" accept="application/pdf,.pdf" aria-label="PDF de apoio" disabled={disabled || busy} className="hidden"
         onChange={(event) => { const file = event.target.files?.[0]; if (file) void handleFile(file) }} />
-      <button type="button" disabled={disabled || busy} onClick={() => inputRef.current?.click()}
+      <Button type="button" variant="outline" disabled={disabled || busy} onClick={() => inputRef.current?.click()}
         onDragOver={(event) => { event.preventDefault(); if (!disabled && !busy) setIsDragging(true) }}
         onDragLeave={() => setIsDragging(false)} onDrop={handleDrop}
-        className={cn('flex w-full flex-col items-center gap-2 rounded-lg border border-dashed px-5 py-7 text-center transition-colors hover:border-primary/50 hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50', isDragging && 'border-primary bg-primary/5')}>
-        {isUploading ? <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin text-primary motion-reduce:animate-none" /> : <Upload aria-hidden="true" className="h-5 w-5 text-primary" />}
+        className={cn('h-auto w-full flex-col whitespace-normal rounded-lg border-dashed bg-primary/5 px-5 py-7 text-center hover:bg-primary/10', isDragging && 'border-primary ring-2 ring-primary/15')}>
+        {isUploading ? <Loader2 aria-hidden="true" className="!h-5 !w-5 animate-spin motion-reduce:animate-none" /> : <Upload aria-hidden="true" className="!h-5 !w-5" />}
         <span className="text-sm font-medium">{isUploading ? 'Enviando PDF…' : 'Selecionar PDF ou arrastar aqui'}</span>
-        <span className="text-xs text-muted-foreground">Até {MINUTA_DOCUMENT_MAX_SIZE_MB} MB por arquivo · {MINUTA_DOCUMENT_MAX_SIZE_MB} MB no total</span>
-      </button>
+        <span className="text-xs font-normal text-muted-foreground">Até {MINUTA_DOCUMENT_MAX_SIZE_MB} MB por arquivo · {MINUTA_DOCUMENT_MAX_SIZE_MB} MB no total</span>
+      </Button>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {documents.length > 0 ? (
         <div className="space-y-2">

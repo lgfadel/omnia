@@ -116,8 +116,8 @@ export function AdmissaoForm({ admissao, mode }: AdmissaoFormProps) {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>{mode === 'create' ? 'Nova Admissão' : 'Editar Admissão'}</CardTitle>
+      <CardHeader divided>
+        <CardTitle className="text-lg">{mode === 'create' ? 'Nova Admissão' : 'Editar Admissão'}</CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6">

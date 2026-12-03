@@ -16,7 +16,7 @@ export function StatusBreakdownCard({
   emptyLabel,
 }: StatusBreakdownCardProps) {
   return (
-    <Card className="rounded-[30px] border-white/70 bg-white/86 p-6 shadow-[0_24px_70px_-46px_rgba(15,23,42,0.42)]">
+    <Card className="rounded-[30px] border-border bg-card p-6 shadow-[0_24px_70px_-46px_rgba(15,23,42,0.42)]">
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-[0.24em] text-primary/70">
           {title}

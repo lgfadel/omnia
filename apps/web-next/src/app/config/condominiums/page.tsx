@@ -202,7 +202,7 @@ const ConfigCondominiums = () => {
               e.stopPropagation();
               handleCellClick(c.id, 'syndic_name', c.syndic_name || '-');
             }}
-            className="cursor-pointer hover:bg-gray-50 px-2 py-1 rounded transition-colors"
+            className="cursor-pointer hover:bg-primary/5 px-2 py-1 rounded transition-colors"
             title="Clique para editar"
           >
             {c.syndic_name || "-"}
@@ -226,7 +226,7 @@ const ConfigCondominiums = () => {
               e.stopPropagation();
               handleCellClick(c.id, 'analista_financeiro', c.analista_financeiro || '-');
             }}
-            className="cursor-pointer hover:bg-gray-50 px-2 py-1 rounded transition-colors"
+            className="cursor-pointer hover:bg-primary/5 px-2 py-1 rounded transition-colors"
             title="Clique para editar"
           >
             {c.analista_financeiro || "-"}
@@ -264,7 +264,7 @@ const ConfigCondominiums = () => {
         </div>
 
         {/* Filtros */}
-        <div className="bg-white rounded-lg border p-6 mb-6">
+        <div className="mb-6 rounded-lg border bg-card p-4 shadow-sm sm:p-6">
           <div className="flex gap-4 items-center">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
@@ -281,9 +281,10 @@ const ConfigCondominiums = () => {
               onClick={() => setShowOnlyActive(!showOnlyActive)}
               className={`rounded-full w-10 h-10 p-0 flex items-center justify-center text-xs font-semibold transition-all duration-200 ${
                 showOnlyActive 
-                  ? 'bg-green-500 border-green-500 text-white hover:bg-green-600 shadow-lg ring-2 ring-green-200 ring-offset-1' 
-                  : 'bg-gray-200 border-gray-300 text-gray-600 hover:bg-gray-300 shadow-sm'
+                  ? 'border-green-700 bg-green-700 text-white hover:bg-green-800'
+                  : 'border-input bg-muted text-muted-foreground hover:bg-accent'
               }`}
+              aria-pressed={showOnlyActive}
               title={showOnlyActive ? "Mostrando apenas ativos" : "Mostrando apenas inativos"}
             >
               {showOnlyActive ? "A" : "I"}
@@ -292,7 +293,7 @@ const ConfigCondominiums = () => {
         </div>
 
         {/* Tabela */}
-        <div className="bg-white rounded-lg border overflow-hidden">
+        <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
           {loading ? (
             <div className="text-center py-12 text-muted-foreground">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
@@ -330,7 +331,7 @@ const ConfigCondominiums = () => {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => setDeleteConfirmOpen(false)}>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteConfirm}>Excluir</AlertDialogAction>
+            <AlertDialogAction variant="destructive" onClick={handleDeleteConfirm}>Excluir</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

@@ -73,9 +73,3 @@
   background-color: hsl(var(--sidebar-accent) / 0.5);
   transform: translateX(2px);
 }
-
-.nav-item-active {
-  background-color: hsl(var(--sidebar-accent));
-  color: hsl(var(--sidebar-accent-foreground));
-  font-weight: 500;
-}

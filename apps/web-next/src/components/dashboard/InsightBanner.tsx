@@ -18,7 +18,7 @@ const toneClasses = {
 export function InsightBanner({ items }: InsightBannerProps) {
   if (!items.length) {
     return (
-      <div className="rounded-[28px] border border-border/60 bg-white/75 px-5 py-4 text-sm text-muted-foreground shadow-[0_20px_60px_-40px_rgba(15,23,42,0.3)] backdrop-blur">
+      <div className="rounded-[28px] border border-border/60 bg-card px-5 py-4 text-sm text-muted-foreground shadow-[0_20px_60px_-40px_rgba(15,23,42,0.3)] backdrop-blur">
         Nenhum alerta crítico no momento. O painel continua acompanhando a operação em tempo real.
       </div>
     )

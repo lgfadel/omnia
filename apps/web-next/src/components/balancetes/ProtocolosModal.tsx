@@ -259,11 +259,11 @@ export function ProtocolosModal({ open, onOpenChange }: ProtocolosModalProps) {
                     return (
                       <React.Fragment key={protocolo.id}>
                         <TableRow
-                          className={`cursor-pointer ${protocolo.cancelado ? 'bg-gray-50/50 text-muted-foreground' : 'hover:bg-muted/20'}`}
+                          className={`cursor-pointer ${protocolo.cancelado ? 'bg-muted/50 text-muted-foreground' : 'hover:bg-muted/20'}`}
                           onClick={() => handleToggleExpand(protocolo)}
                         >
                           <TableCell className="pr-0">
-                            <button className="p-0.5 hover:bg-gray-200 rounded transition-colors">
+                            <button className="p-0.5 text-primary hover:bg-primary/5 rounded transition-colors">
                               {isExpanded ? (
                                 <ChevronDown className="w-4 h-4" />
                               ) : (
@@ -351,7 +351,7 @@ export function ProtocolosModal({ open, onOpenChange }: ProtocolosModalProps) {
                                     <div className="rounded-md border overflow-hidden">
                                       <Table>
                                         <TableHeader>
-                                          <TableRow className="bg-white/60 hover:bg-white/60">
+                                          <TableRow className="bg-muted hover:bg-muted">
                                             <TableHead className="text-xs h-8">Condomínio</TableHead>
                                             <TableHead className="text-xs h-8">Competência</TableHead>
                                             <TableHead className="text-xs h-8">Dt Recebimento</TableHead>
@@ -361,7 +361,7 @@ export function ProtocolosModal({ open, onOpenChange }: ProtocolosModalProps) {
                                         </TableHeader>
                                         <TableBody>
                                           {balancetesMap[protocolo.id]?.map((balancete) => (
-                                            <TableRow key={balancete.id} className="bg-white hover:bg-gray-50">
+                                            <TableRow key={balancete.id} className="bg-card hover:bg-primary/5">
                                               <TableCell className="text-sm font-medium py-2">
                                                 {balancete.condominium_name}
                                               </TableCell>
@@ -447,7 +447,7 @@ export function ProtocolosModal({ open, onOpenChange }: ProtocolosModalProps) {
             <AlertDialogAction
               onClick={handleConfirmCancel}
               disabled={canceling}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              variant="destructive"
             >
               {canceling ? "Cancelando..." : "Confirmar Cancelamento"}
             </AlertDialogAction>

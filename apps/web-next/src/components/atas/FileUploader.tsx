@@ -73,28 +73,21 @@ export function FileUploader({
 
   return (
     <div className="space-y-4">
-      {/* Drop Zone */}
-      <Card
-        className={`border-2 border-dashed transition-colors cursor-pointer ${
-          isDragOver 
-            ? 'border-primary bg-primary/5' 
-            : 'border-muted-foreground/25 hover:border-muted-foreground/50'
-        }`}
+      <Button
+        type="button"
+        variant="outline"
+        className={`h-auto min-h-32 w-full flex-col whitespace-normal rounded-lg border-dashed bg-primary/5 px-4 py-6 text-center hover:bg-primary/10 ${isDragOver ? 'border-primary ring-2 ring-primary/15' : ''}`}
         onDrop={handleDrop}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onClick={() => fileInputRef.current?.click()}
       >
-        <CardContent className="pt-6 pb-6 text-center">
-          <Upload className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
-          <p className="text-sm text-muted-foreground mb-1">
-            Arraste arquivos aqui ou clique para selecionar
-          </p>
-          <p className="text-xs text-muted-foreground">
-            Máximo: {maxSizeMB}MB por arquivo
-          </p>
-        </CardContent>
-      </Card>
+        <Upload className="!h-6 !w-6" aria-hidden="true" />
+        <span>Selecione ou arraste arquivos aqui</span>
+        <span className="text-xs font-normal text-muted-foreground">
+          Máximo de {maxSizeMB} MB por arquivo
+        </span>
+      </Button>
 
       <Input
         ref={fileInputRef}

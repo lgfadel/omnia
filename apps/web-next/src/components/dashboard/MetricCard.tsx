@@ -24,7 +24,7 @@ export const MetricCard = React.memo(function MetricCard({
   value,
   subtitle,
   icon: Icon,
-  iconColor = 'text-blue-600',
+  iconColor = 'text-primary',
   trend,
   className,
   loading = false,
@@ -42,8 +42,8 @@ export const MetricCard = React.memo(function MetricCard({
   }
 
   const getTrendColor = (isPositive?: boolean) => {
-    if (isPositive === undefined) return 'text-gray-600'
-    return isPositive ? 'text-green-600' : 'text-red-600'
+    if (isPositive === undefined) return 'text-muted-foreground'
+    return isPositive ? 'text-[hsl(var(--healthy-foreground))]' : 'text-destructive'
   }
 
   const getTrendIcon = (isPositive?: boolean) => {
@@ -60,13 +60,13 @@ export const MetricCard = React.memo(function MetricCard({
       )}>
         <div className="animate-pulse">
           <div className="flex items-center justify-between mb-4">
-            <div className="h-4 bg-gray-200 rounded w-24"></div>
+            <div className="h-4 bg-muted rounded w-24"></div>
             {Icon && (
-              <div className="h-6 w-6 bg-gray-200 rounded"></div>
+              <div className="h-6 w-6 bg-muted rounded"></div>
             )}
           </div>
-          <div className="h-8 bg-gray-200 rounded w-16 mb-2"></div>
-          <div className="h-3 bg-gray-200 rounded w-20"></div>
+          <div className="h-8 bg-muted rounded w-16 mb-2"></div>
+          <div className="h-3 bg-muted rounded w-20"></div>
         </div>
       </Card>
     )
@@ -82,7 +82,7 @@ export const MetricCard = React.memo(function MetricCard({
       onClick={onClick}
     >
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-medium text-gray-600 uppercase tracking-wide">
+        <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
           {title}
         </h3>
         {Icon && (
@@ -91,12 +91,12 @@ export const MetricCard = React.memo(function MetricCard({
       </div>
       
       <div className="space-y-2">
-        <div className="text-3xl font-bold text-gray-900">
+        <div className="text-3xl font-bold text-foreground">
           {formatValue(value)}
         </div>
         
         {subtitle && (
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-muted-foreground">
             {subtitle}
           </p>
         )}

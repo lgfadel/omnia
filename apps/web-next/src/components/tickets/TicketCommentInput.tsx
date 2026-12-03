@@ -296,7 +296,7 @@ export const TicketCommentInput = ({ ticketId, onCommentAdded, contextType = 'ti
             </AvatarFallback>
           </Avatar>
           
-          <div className="flex-1 space-y-3">
+          <div className="min-w-0 flex-1 space-y-3">
             <Textarea
               ref={textareaRef}
               value={body}
@@ -321,7 +321,7 @@ export const TicketCommentInput = ({ ticketId, onCommentAdded, contextType = 'ti
             )}
 
             {mentionState && mentionMatches.length > 0 && (
-              <div className="border rounded-md bg-white shadow-sm">
+              <div className="border rounded-md bg-popover shadow-sm">
                 {mentionMatches.map((u) => (
                   <button
                     key={u.id}
@@ -349,7 +349,9 @@ export const TicketCommentInput = ({ ticketId, onCommentAdded, contextType = 'ti
                         />
                         <button
                           onClick={() => removeAttachment(attachment.id)}
-                          className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                          type="button"
+                          aria-label={`Remover ${attachment.name}`}
+                          className="absolute right-1 top-1 rounded-full bg-destructive p-1 text-destructive-foreground hover:bg-destructive/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           <X className="h-3 w-3" />
                         </button>
@@ -358,12 +360,14 @@ export const TicketCommentInput = ({ ticketId, onCommentAdded, contextType = 'ti
                         </div>
                       </div>
                     ) : (
-                      <div className="flex items-center gap-2 p-2 border rounded-lg bg-gray-50">
-                        <Paperclip className="h-4 w-4 text-gray-500" />
+                      <div className="flex items-center gap-2 p-2 border rounded-lg bg-muted">
+                        <Paperclip className="h-4 w-4 text-muted-foreground" />
                         <span className="text-sm truncate flex-1">{attachment.name}</span>
                         <button
                           onClick={() => removeAttachment(attachment.id)}
-                          className="text-red-500 hover:text-red-700"
+                          type="button"
+                          aria-label={`Remover ${attachment.name}`}
+                          className="rounded p-1 text-destructive hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           <X className="h-4 w-4" />
                         </button>
@@ -375,7 +379,7 @@ export const TicketCommentInput = ({ ticketId, onCommentAdded, contextType = 'ti
             )}
             
             {/* Controls */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Input
                   ref={fileInputRef}
@@ -392,11 +396,12 @@ export const TicketCommentInput = ({ ticketId, onCommentAdded, contextType = 'ti
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploading}
                   className="h-8 px-2"
+                  aria-label="Anexar arquivos ao comentário"
                 >
-                  <Paperclip className="h-4 w-4" />
+                  <Paperclip aria-hidden="true" />
                 </Button>
                 {uploading && (
-                  <span className="text-sm text-gray-500">Enviando arquivo...</span>
+                  <span className="text-sm text-muted-foreground">Enviando arquivo...</span>
                 )}
               </div>
               

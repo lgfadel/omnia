@@ -152,6 +152,8 @@ export function TabelaOmnia({
   const [editingTicketValue, setEditingTicketValue] = useState("")
   const [savingTicketRowId, setSavingTicketRowId] = useState<string | null>(null)
   const isCommittingTicketRef = useRef(false)
+  const actionCount = (customActions?.length ?? 0) + Number(!!onView) + Number(!!onDelete) + Number(!!onAttachmentClick)
+  const actionsWidth = Math.max(72, actionCount * 36 + (onAttachmentClick ? 24 : 12))
 
   const handleCommentCountChange = (ticketId: string, newCount: number) => {
     setCommentCounts(prev => ({
@@ -294,7 +296,7 @@ export function TabelaOmnia({
                 <PriorityBadge priority={value as TarefaPrioridade} />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-[220px] rounded-[20px] border border-gray-200 bg-white p-2 shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
+            <DropdownMenuContent align="start" className="w-[220px] rounded-[20px] border bg-popover p-2 shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
               {([
                 { value: 'BAIXA' },
                 { value: 'NORMAL' },
@@ -359,7 +361,7 @@ export function TabelaOmnia({
           <Button
             variant="ghost"
             size="sm"
-            className="h-auto p-1 hover:bg-gray-100"
+            className="h-auto p-1"
             onClick={(e) => {
               e.stopPropagation()
               if (onCommentClick) {
@@ -1061,7 +1063,12 @@ export function TabelaOmnia({
                 </div>
               </TableHead>
             ))}
-            <TableHead className="w-[10%] text-muted-foreground text-xs uppercase tracking-wide py-4 px-2">AÇÕES</TableHead>
+            <TableHead
+              className="text-xs uppercase tracking-wide px-2 py-4"
+              style={{ width: `max(10%, ${actionsWidth}px)` }}
+            >
+              AÇÕES
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -1071,7 +1078,7 @@ export function TabelaOmnia({
                 return (
                   <TableRow
                     key={`separator-${index}`}
-                    className="border-none bg-gray-50 hover:bg-gray-100 cursor-pointer"
+                    className="cursor-pointer bg-muted hover:bg-primary/10"
                     onClick={() => toggleGroup(item.statusName)}
                   >
                     <TableCell
@@ -1081,19 +1088,19 @@ export function TabelaOmnia({
                       <div className="flex items-center gap-3">
                         <div className="flex items-center gap-2">
                           {collapsedGroups.has(item.statusName) ? (
-                            <ChevronRight className="w-4 h-4 text-gray-500" />
+                            <ChevronRight className="w-4 h-4 text-muted-foreground" />
                           ) : (
-                            <ChevronDown className="w-4 h-4 text-gray-500" />
+                            <ChevronDown className="w-4 h-4 text-muted-foreground" />
                           )}
                           <div
                             className="w-2 h-2 rounded-full"
                             style={{ backgroundColor: item.statusColor }}
                           />
-                          <span className="font-medium text-sm text-gray-700">
+                          <span className="font-medium text-sm text-foreground">
                             {item.statusName.toUpperCase()}
                           </span>
                         </div>
-                        <span className="text-sm text-gray-500">
+                        <span className="text-sm text-muted-foreground">
                           {item.count}
                         </span>
                       </div>
@@ -1119,8 +1126,8 @@ export function TabelaOmnia({
                 <React.Fragment key={row.id}>
                 <TableRow
                   className={cn(
-                    "hover:bg-gray-50 cursor-pointer h-12 border-b border-gray-100",
-                    isExpanded && "bg-gray-50"
+                    "h-12 cursor-pointer",
+                    isExpanded && "bg-primary/5"
                   )}
                   onClick={() => {
                     if (onRowExpand) {
@@ -1192,7 +1199,7 @@ export function TabelaOmnia({
                             variant="ghost"
                             size="icon"
                             className={cn(
-                              "h-8 w-8 text-muted-foreground hover:bg-gray-100",
+                              "h-8 w-8",
                               action.className
                             )}
                             onClick={() => action.onClick(row.id, row)}
@@ -1207,7 +1214,8 @@ export function TabelaOmnia({
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-gray-100"
+                          className="h-8 w-8"
+                          aria-label="Ver detalhes"
                           onClick={() => onView(row.id)}
                         >
                           <Eye className="w-4 h-4" />
@@ -1217,7 +1225,8 @@ export function TabelaOmnia({
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-gray-100 disabled:opacity-40 disabled:hover:text-muted-foreground disabled:hover:bg-transparent"
+                          className="h-8 min-w-8 w-auto px-1"
+                          aria-label="Ver anexos"
                           onClick={() => onAttachmentClick(row.id)}
                           disabled={!row.sent_at}
                         >
@@ -1233,7 +1242,8 @@ export function TabelaOmnia({
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-gray-100"
+                          className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                          aria-label="Excluir"
                           onClick={() => onDelete(row.id)}
                         >
                           <Trash2 className="w-4 h-4" />
@@ -1263,8 +1273,8 @@ export function TabelaOmnia({
               <React.Fragment key={row.id}>
               <TableRow
                 className={cn(
-                  "hover:bg-gray-50 cursor-pointer h-12 border-b border-gray-100",
-                  isExpanded && "bg-gray-50"
+                  "h-12 cursor-pointer",
+                  isExpanded && "bg-primary/5"
                 )}
                 onClick={() => {
                   if (onRowExpand) {
@@ -1336,7 +1346,7 @@ export function TabelaOmnia({
                           variant="ghost"
                           size="icon"
                           className={cn(
-                            "h-8 w-8 text-muted-foreground hover:bg-gray-100",
+                            "h-8 w-8",
                             action.className
                           )}
                           onClick={() => action.onClick(row.id, row)}
@@ -1351,7 +1361,8 @@ export function TabelaOmnia({
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 !text-foreground hover:!text-foreground hover:bg-gray-100"
+                        className="h-8 w-8"
+                        aria-label="Ver detalhes"
                         onClick={() => onView(row.id)}
                       >
                         <Eye className="w-4 h-4" />
@@ -1361,7 +1372,8 @@ export function TabelaOmnia({
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 !text-foreground hover:!text-foreground hover:bg-gray-100 disabled:opacity-40 disabled:hover:!text-foreground disabled:hover:bg-transparent"
+                        className="h-8 min-w-8 w-auto px-1"
+                        aria-label="Ver anexos"
                         onClick={() => onAttachmentClick(row.id)}
                         disabled={!row.sent_at}
                       >
@@ -1377,7 +1389,8 @@ export function TabelaOmnia({
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 !text-foreground hover:!text-foreground hover:bg-gray-100"
+                        className="h-8 w-8 text-destructive hover:bg-destructive/10"
+                        aria-label="Excluir"
                         onClick={() => onDelete(row.id)}
                       >
                         <Trash2 className="w-4 h-4" />
