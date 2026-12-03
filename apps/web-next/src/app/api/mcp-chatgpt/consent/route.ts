@@ -58,6 +58,19 @@ function redirect(url:string) {
   return new Response(null,{status:303,headers:{...pageHeaders,Location:url}})
 }
 
+function isSameOriginConsentPost(request:Request, expectedOrigin:string) {
+  const requestOrigin=request.headers.get('origin')
+  if (requestOrigin===expectedOrigin) return true
+  // ChatGPT's Chrome authorization flow can submit from an opaque-origin window.
+  // Accept that only for a user-initiated, same-origin top-level navigation; the
+  // signed, account-bound consent snapshot below remains the CSRF protection.
+  return requestOrigin==='null'
+    && request.headers.get('sec-fetch-site')==='same-origin'
+    && request.headers.get('sec-fetch-mode')==='navigate'
+    && request.headers.get('sec-fetch-dest')==='document'
+    && request.headers.get('sec-fetch-user')==='?1'
+}
+
 async function currentUser() {
   const jar=await cookies()
   const client=createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,{
@@ -91,7 +104,7 @@ async function consent(request:Request, submit:boolean) {
     const settings=config()
     if (!settings) return html('<h1>Integração indisponível</h1>',404)
     const url=new URL(request.url)
-    if (url.origin!==settings.omnia || (submit && request.headers.get('origin')!==settings.omnia)) {
+    if (url.origin!==settings.omnia || (submit && !isSameOriginConsentPost(request,settings.omnia))) {
       return html('<h1>Solicitação inválida</h1>',403)
     }
     const flow=flowSchema.safeParse(url.searchParams.get('flow'))
