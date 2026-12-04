@@ -123,6 +123,26 @@ test('ChatGPT OAuth negotiates PKCE, scopes, tools, refresh and revocation over 
   assert.deepEqual(discovery.code_challenge_methods_supported,['S256'])
   assert.equal(discovery.issuer,issuer)
   assert.equal(discovery.authorization_response_iss_parameter_supported,true)
+  assert.equal(discovery.registration_endpoint,issuer+'/reg')
+  const register=(redirectUri:string)=>fetch(discovery.registration_endpoint,{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({redirect_uris:[redirectUri]}),
+  })
+  const unsafeRegistration=await register('https://attacker.example/callback')
+  const unsafeClient=await unsafeRegistration.json()
+  assert.equal(unsafeRegistration.status,201)
+  const registration=await register(callback)
+  const dynamicClient=await registration.json()
+  assert.equal(registration.status,201)
+  assert.deepEqual(dynamicClient.grant_types,['authorization_code','refresh_token'])
+  assert.deepEqual(dynamicClient.response_types,['code'])
+  assert.equal(dynamicClient.token_endpoint_auth_method,'client_secret_post')
+  assert.ok(dynamicClient.client_id && dynamicClient.client_secret)
+  const incompatibleGrantRegistration=await fetch(discovery.registration_endpoint,{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({redirect_uris:[callback],grant_types:['authorization_code','client_credentials'],response_types:['code'],token_endpoint_auth_method:'client_secret_post'}),
+  })
+  const incompatibleGrantClient=incompatibleGrantRegistration.status===201 ? await incompatibleGrantRegistration.json() : undefined
   const verifier=secret()
   const authorize=new URL(discovery.authorization_endpoint)
   authorize.search=new URLSearchParams({
@@ -152,8 +172,14 @@ test('ChatGPT OAuth negotiates PKCE, scopes, tools, refresh and revocation over 
     }
     return response
   }
-  async function authorizeCode(omniaAccountId=accountId) {
-    const start=await browser(authorize)
+  async function authorizeCode(omniaAccountId=accountId, oauthClientId=clientId, redirectUri=callback) {
+    const clientAuthorize=new URL(discovery.authorization_endpoint)
+    clientAuthorize.search=new URLSearchParams({
+      response_type:'code',client_id:oauthClientId,redirect_uri:redirectUri,state:'test-state',
+      scope:['openid','offline_access',...scopes].join(' '),resource:issuer+'/mcp',
+      code_challenge:createHash('sha256').update(verifier).digest('base64url'),code_challenge_method:'S256',
+    }).toString()
+    const start=await browser(clientAuthorize)
     assert.ok(start.status>=300&&start.status<400,await start.text())
     const interaction=await browser(new URL(start.headers.get('location')!,issuer))
     assert.equal(interaction.status,303)
@@ -187,9 +213,32 @@ test('ChatGPT OAuth negotiates PKCE, scopes, tools, refresh and revocation over 
     return code
   }
 
+  const unsafeAuthorize=new URL(discovery.authorization_endpoint)
+  unsafeAuthorize.search=new URLSearchParams({
+    response_type:'code',client_id:unsafeClient.client_id,redirect_uri:'https://attacker.example/callback',state:'unsafe-state',
+    scope:'openid tasks:read',resource:issuer+'/mcp',
+    code_challenge:createHash('sha256').update(verifier).digest('base64url'),code_challenge_method:'S256',
+  }).toString()
+  const unsafeStart=await browser(unsafeAuthorize)
+  assert.equal(unsafeStart.status,303)
+  const unsafeInteraction=await browser(new URL(unsafeStart.headers.get('location')!,issuer))
+  assert.equal(unsafeInteraction.status,400)
+  if (incompatibleGrantClient) {
+    const grantAuthorize=new URL(discovery.authorization_endpoint)
+    grantAuthorize.search=new URLSearchParams({
+      response_type:'code',client_id:incompatibleGrantClient.client_id,redirect_uri:callback,state:'invalid-grant-state',
+      scope:'openid tasks:read',resource:issuer+'/mcp',
+      code_challenge:createHash('sha256').update(verifier).digest('base64url'),code_challenge_method:'S256',
+    }).toString()
+    const grantStart=await browser(grantAuthorize)
+    assert.equal(grantStart.status,303)
+    const grantInteraction=await browser(new URL(grantStart.headers.get('location')!,issuer))
+    assert.equal(grantInteraction.status,400)
+  } else assert.equal(incompatibleGrantRegistration.status,400)
+
   const code=await authorizeCode()
-  const tokenRequest=(body:Record<string,string>)=>fetch(discovery.token_endpoint,{
-    method:'POST',body:new URLSearchParams({client_id:clientId,client_secret:clientSecret,...body}),
+  const tokenRequest=(body:Record<string,string>, oauthClient:{client_id:string;client_secret:string}={client_id:clientId,client_secret:clientSecret})=>fetch(discovery.token_endpoint,{
+    method:'POST',body:new URLSearchParams({client_id:oauthClient.client_id,client_secret:oauthClient.client_secret,...body}),
   })
   const codeRequest={grant_type:'authorization_code',code,redirect_uri:callback,code_verifier:verifier,resource:issuer+'/mcp'}
   const tokenResponse=await tokenRequest(codeRequest)
@@ -197,6 +246,18 @@ test('ChatGPT OAuth negotiates PKCE, scopes, tools, refresh and revocation over 
   assert.equal(tokenResponse.status,200,JSON.stringify(tokens.error))
   assert.deepEqual(tokens.scope?.split(' ').sort(),['tasks:create','tasks:read'])
   assert.ok(tokens.access_token && tokens.refresh_token)
+
+  const dynamicCode=await authorizeCode(accountId,dynamicClient.client_id)
+  const dynamicTokensResponse=await tokenRequest({...codeRequest,code:dynamicCode},dynamicClient)
+  const dynamicTokens=await dynamicTokensResponse.json()
+  assert.equal(dynamicTokensResponse.status,200,JSON.stringify(dynamicTokens.error))
+  assert.ok(dynamicTokens.access_token && dynamicTokens.refresh_token)
+  const dynamicMcp=new Client({name:'oauth-dcr-test',version:'1.0'})
+  await dynamicMcp.connect(new StreamableHTTPClientTransport(new URL(issuer+'/mcp'),{
+    requestInit:{headers:{Authorization:'Bearer '+dynamicTokens.access_token}},
+  }))
+  t.after(()=>dynamicMcp.close())
+  assert.equal((await dynamicMcp.listTools()).tools.length,18)
 
   const fixedLegacy=createOmniaMcpHandler({apiBaseUrl:apiOrigin,exchangeSecret:'legacy',allowedHosts:['127.0.0.1'],allowedOrigins:[],allowInsecureLocalhost:true})
   const legacyUrl=await local(fixedLegacy)

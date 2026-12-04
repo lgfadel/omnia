@@ -72,12 +72,17 @@ export function createChatgptOAuthHandler(config:OAuthConfig, adapter:NonNullabl
       grant_types:['authorization_code','refresh_token'], response_types:['code'],
       token_endpoint_auth_method:'client_secret_post',
     }],
+    clientDefaults:{
+      grant_types:['authorization_code','refresh_token'], response_types:['code'],
+      token_endpoint_auth_method:'client_secret_post',
+    },
     cookies:{keys:config.cookieKeys,names:{session:sessionCookie},short:{sameSite:'lax',httpOnly:true,secure:!config.local},long:{sameSite:'lax',httpOnly:true,secure:!config.local}},
     responseTypes:['code'],
     clientAuthMethods:['client_secret_post'],
     pkce:{required:()=>true},
     features:{
-      devInteractions:{enabled:false}, registration:{enabled:false}, userinfo:{enabled:false},
+      devInteractions:{enabled:false}, userinfo:{enabled:false},
+      registration:{enabled:true,initialAccessToken:false,issueRegistrationAccessToken:false},
       revocation:{enabled:true,allowedPolicy:(_ctx,client,token)=>client.clientId===token.clientId},
       resourceIndicators:{
         enabled:true, defaultResource:()=>resource, useGrantedResource:()=>true,
@@ -88,8 +93,9 @@ export function createChatgptOAuthHandler(config:OAuthConfig, adapter:NonNullabl
       },
     },
     ttl:{AccessToken:600, AuthorizationCode:90, IdToken:600, Interaction:600, Session:28800, Grant:2592000, RefreshToken:2592000},
-    // The Omnia consent screen explicitly authorizes a lasting connection for this one registered client.
-    issueRefreshToken:(_ctx,client)=>client.clientId===config.clientId,
+    // The Omnia consent screen explicitly authorizes a lasting connection for a valid ChatGPT client.
+    issueRefreshToken:(_ctx,client)=>client.redirectUris?.length===1
+      && client.redirectUris?.[0]===config.redirectUri && client.clientAuthMethod==='client_secret_post',
     expiresWithSession:()=>false,
     rotateRefreshToken:()=>true,
     renderError(ctx) {
@@ -100,15 +106,28 @@ export function createChatgptOAuthHandler(config:OAuthConfig, adapter:NonNullabl
     findAccount:(_ctx,sub)=>({accountId:sub,claims:()=>({sub})}),
     interactions:{url:(_ctx,interaction)=>'/interaction/' + interaction.uid},
   })
+  const allowedChatgptClient=(client:Awaited<ReturnType<typeof provider.Client.find>>) => {
+    if (!client) return false
+    const redirects=client.redirectUris ?? []
+    const grants=client.grantTypes ?? []
+    const responseTypes=client.responseTypes ?? []
+    return redirects.length===1 && redirects[0]===config.redirectUri
+      && grants.includes('authorization_code')
+      && grants.every(grant=>grant==='authorization_code'||grant==='refresh_token')
+      && responseTypes.length===1 && responseTypes[0]==='code'
+      && client.clientAuthMethod==='client_secret_post'
+  }
   // The entry point checks Host before enabling the trusted Vercel HTTPS scheme.
   provider.proxy = !config.local
   const resourceClient = createResourceClient({apiBaseUrl:config.omniaOrigin,allowInsecureLocalhost:config.local})
   const fetchMcp = createChatgptMcpFetchHandler({
-    issuer:config.issuer, clientId:config.clientId,
+    issuer:config.issuer,
     async verifyAccess(bearer) {
       const token = await provider.AccessToken.find(bearer)
       if (!token || !token.exp || typeof token.aud !== 'string' || !token.clientId || !token.grantId
           || !await provider.Grant.find(token.grantId)) return
+      const client=await provider.Client.find(token.clientId)
+      if (!allowedChatgptClient(client)) return
       return {accountId:token.accountId,clientId:token.clientId,audience:token.aud,
         scopes:[...token.scopes],expiresAt:token.exp}
     },
@@ -127,7 +146,7 @@ export function createChatgptOAuthHandler(config:OAuthConfig, adapter:NonNullabl
     return fetchMcp(new Request(config.issuer + url.pathname + url.search,request))
   }}, {maxRequestBodySize:65536})
   const oauth = provider.callback()
-  const redirectAllowedPaths = new Set(['/.well-known/openid-configuration','/auth','/token','/jwks','/token/revocation'])
+  const redirectAllowedPaths = new Set(['/.well-known/openid-configuration','/auth','/token','/jwks','/reg','/token/revocation'])
 
   return async (req:IncomingMessage,res:ServerResponse) => {
     try {
@@ -160,8 +179,10 @@ export function createChatgptOAuthHandler(config:OAuthConfig, adapter:NonNullabl
       if (path && req.method === 'GET') {
         const uid = path[1]
         const interaction = await provider.interactionDetails(req,res).catch(()=>undefined)
-        if (!uidSchema.safeParse(uid).success || !interaction || interaction.uid !== uid
-            || interaction.params.client_id !== config.clientId) return send(res,400)
+        const client=interaction ? await provider.Client.find(String(interaction.params.client_id)) : undefined
+        if (!uidSchema.safeParse(uid).success || !interaction || interaction.uid !== uid || !client
+            || interaction.params.redirect_uri!==config.redirectUri
+            || !allowedChatgptClient(client)) return send(res,400)
         const requested = String(interaction.params.scope ?? '').split(' ').filter(scope=>scopeSchema.safeParse(scope).success)
         if (!path[2]) {
           const flow = await flows.start(interaction.uid,requested)
@@ -177,7 +198,7 @@ export function createChatgptOAuthHandler(config:OAuthConfig, adapter:NonNullabl
         if (interaction.session?.accountId && interaction.session.accountId !== decision.accountId) {
           return await provider.interactionFinished(req,res,{error:'account_selection_required'},{mergeWithLastSubmission:false})
         }
-        const grant = new provider.Grant({clientId:config.clientId,accountId:decision.accountId})
+        const grant = new provider.Grant({clientId:client.clientId,accountId:decision.accountId})
         grant.addResourceScope(resource,decision.scopes)
         const declined = requested.filter(scope=>!decision.scopes.includes(scope))
         if (declined.length) grant.rejectResourceScope(resource,declined)

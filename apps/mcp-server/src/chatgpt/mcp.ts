@@ -18,7 +18,7 @@ type Access = {
 
 export function createChatgptMcpFetchHandler(config: {
   issuer: string
-  clientId: string
+  clientId?: string
   verifyAccess: (token: string) => Promise<Access | undefined>
   resource: ReturnType<typeof createResourceClient>
 }) {
@@ -42,7 +42,8 @@ export function createChatgptMcpFetchHandler(config: {
     const bearer = /^Bearer ([A-Za-z0-9_-]{20,256})$/i.exec(request.headers.get('authorization') ?? '')?.[1]
     try {
       const access = bearer && !bearer.startsWith('omnia_') ? await config.verifyAccess(bearer) : undefined
-      if (!access || access.expiresAt <= Date.now()/1000 || access.audience !== resource || access.clientId !== config.clientId || !access.scopes.length) {
+      if (!access || access.expiresAt <= Date.now()/1000 || access.audience !== resource
+          || (config.clientId && access.clientId !== config.clientId) || !access.scopes.length) {
         return Response.json({error:'invalid_token'},{status:401,headers:{...headers,'WWW-Authenticate':challenge}})
       }
       // The upstream request adapter signs this verified identity. The incoming OAuth token stays in the MCP service.

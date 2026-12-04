@@ -20,6 +20,10 @@
       "destination": "/api/chatgpt"
     },
     {
+      "source": "/reg",
+      "destination": "/api/chatgpt"
+    },
+    {
       "source": "/jwks",
       "destination": "/api/chatgpt"
     },
