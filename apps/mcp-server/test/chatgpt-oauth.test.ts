@@ -104,8 +104,15 @@ test('ChatGPT OAuth negotiates PKCE, scopes, tools, refresh and revocation over 
       })
       assert.equal(payload.sub,expectedAccountId)
       assert.ok((payload.scopes as string[]).includes('tasks:read'))
-      assert.ok(!(payload.scopes as string[]).some(scope=>scope.startsWith('balancetes:')))
+      assert.ok(!(payload.scopes as string[]).some(scope=>scope==='balancetes:write'||scope==='balancetes:delete'))
       if(req.url?.startsWith('/api/v1/balancetes')){
+        res.statusCode=403
+        res.setHeader('Content-Type','application/json')
+        res.setHeader('X-Request-Id',accountId)
+        res.end(JSON.stringify({error:{code:'INSUFFICIENT_SCOPE',message:'Required scope is missing'},requestId:accountId}))
+        return
+      }
+      if(req.method==='POST'&&req.url==='/api/v1/tasks'&&!(payload.scopes as string[]).includes('tasks:create')){
         res.statusCode=403
         res.setHeader('Content-Type','application/json')
         res.setHeader('X-Request-Id',accountId)
@@ -212,6 +219,7 @@ test('ChatGPT OAuth negotiates PKCE, scopes, tools, refresh and revocation over 
     return response
   }
   async function authorizeCode(omniaAccountId=accountId, oauthClientId=clientId, redirectUri=callback) {
+    const consentScopes=oauthClientId===clientId ? scopes : ['tasks:read','balancetes:read']
     const clientAuthorize=new URL(discovery.authorization_endpoint)
     clientAuthorize.search=new URLSearchParams({
       response_type:'code',client_id:oauthClientId,redirect_uri:redirectUri,state:'test-state',
@@ -231,8 +239,9 @@ test('ChatGPT OAuth negotiates PKCE, scopes, tools, refresh and revocation over 
       method:'POST',headers:{Authorization:'Bearer '+bridgeKey,'Content-Type':'application/json'},body:JSON.stringify(body),
     })
     const requested=await (await bridge('inspect',{flow})).json()
-    assert.deepEqual(requested.requested,scopes)
-    const ready=await bridge('complete',{flow,decision:{accountId:omniaAccountId,scopes:['tasks:read','tasks:create'],approved:true}})
+    assert.deepEqual(requested.requested,consentScopes)
+    const approvedScopes=oauthClientId===clientId ? ['tasks:read','tasks:create'] : consentScopes
+    const ready=await bridge('complete',{flow,decision:{accountId:omniaAccountId,scopes:approvedScopes,approved:true}})
     assert.equal(ready.status,200)
     const {uid,proof}=await ready.json()
     const finishUrl=issuer+'/interaction/'+uid+'/finish?flow='+flow
@@ -291,6 +300,7 @@ test('ChatGPT OAuth negotiates PKCE, scopes, tools, refresh and revocation over 
   const dynamicTokens=await dynamicTokensResponse.json()
   assert.equal(dynamicTokensResponse.status,200,JSON.stringify(dynamicTokens.error))
   assert.ok(dynamicTokens.access_token && dynamicTokens.refresh_token)
+  assert.deepEqual(dynamicTokens.scope?.split(' ').sort(),['balancetes:read','tasks:read'])
   assert.ok(localStores?.retainedClients.has(dynamicClient.client_id))
   const dynamicMcp=new Client({name:'oauth-dcr-test',version:'1.0'})
   await dynamicMcp.connect(new StreamableHTTPClientTransport(new URL(issuer+'/mcp'),{
@@ -298,6 +308,7 @@ test('ChatGPT OAuth negotiates PKCE, scopes, tools, refresh and revocation over 
   }))
   t.after(()=>dynamicMcp.close())
   assert.equal((await dynamicMcp.listTools()).tools.length,18)
+  assert.equal((await dynamicMcp.callTool({name:'create_task',arguments:{title:'Must be denied',idempotencyKey:'read-only-first-grant'}})).isError,true)
 
   const codeOnlyCode=await authorizeCode(accountId,authCodeOnlyClient.client_id)
   const codeOnlyTokenResponse=await tokenRequest({...codeRequest,code:codeOnlyCode},authCodeOnlyClient)

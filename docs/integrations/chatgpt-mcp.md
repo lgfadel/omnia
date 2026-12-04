@@ -21,7 +21,7 @@ O projeto `omnia-mcp-chatgpt` serve o endpoint OAuth. O projeto `omnia-mcp` aten
 
 ## Conectar um app novo do ChatGPT
 
-Crie um novo app MCP no ChatGPT com o endpoint acima e selecione OAuth sem preencher credenciais estáticas. Como o emissor publica `registration_endpoint`, o ChatGPT registra um cliente próprio e recebe as credenciais geradas pelo Omnia durante o DCR; não é necessário copiar o segredo OAuth para o ChatGPT. O endpoint pode registrar outros clientes, mas a autorização e o MCP recusam qualquer cliente que não use o callback exato acima, Authorization Code e `client_secret_post`; esses registros não conseguem abrir o consentimento nem usar tokens.
+Crie um novo app MCP no ChatGPT com o endpoint acima e selecione OAuth sem preencher credenciais estáticas. Como o emissor publica `registration_endpoint`, o ChatGPT registra um cliente próprio e recebe as credenciais geradas pelo Omnia durante o DCR; não é necessário copiar o segredo OAuth para o ChatGPT. O endpoint pode registrar outros clientes, mas a autorização e o MCP recusam qualquer cliente que não use o callback exato acima, Authorization Code e `client_secret_post`; esses registros não conseguem abrir o consentimento nem usar tokens. Clientes novos via DCR recebem apenas os escopos de leitura `tasks:read` e `balancetes:read`; os 18 métodos continuam no catálogo, e as ferramentas de escrita/exclusão ficam sem acesso concedido.
 
 O endpoint aceita até 100 cadastros por hora. Clientes ainda sem consentimento vencem após sete dias; clientes autorizados renovam a validade por um ano no consentimento e no uso. Se uma conexão ficar sem uso por mais de um ano, recrie o app no ChatGPT para obter um novo cadastro OAuth.
 

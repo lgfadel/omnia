@@ -192,7 +192,10 @@ export function createChatgptOAuthHandler(config:OAuthConfig, adapter:ChatgptOAu
             || !allowedChatgptClient(client)) return send(res,400)
         const requested = String(interaction.params.scope ?? '').split(' ').filter(scope=>scopeSchema.safeParse(scope).success)
         if (!path[2]) {
-          const flow = await flows.start(interaction.uid,requested)
+          const consentScopes = client.clientId===config.clientId
+            ? requested
+            : requested.filter(scope=>scope==='tasks:read'||scope==='balancetes:read')
+          const flow = await flows.start(interaction.uid,consentScopes)
           return redirect(res,config.omniaOrigin + '/api/mcp-chatgpt/consent?flow=' + flow)
         }
         const flow = flowSchema.safeParse(url.searchParams.get('flow'))

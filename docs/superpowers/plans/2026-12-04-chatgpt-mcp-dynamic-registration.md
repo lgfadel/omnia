@@ -43,9 +43,9 @@
 - Produces: `/reg` in OAuth discovery and checks that reject authorization/token use unless the client has exactly `config.redirectUri`, an authorization-code flow, and `client_secret_post`; all other issuer routes retain their existing behavior.
 
 - [x] **Step 1: Enable DCR with no initial-access-token requirement, no registration-management token, and `client_secret_post` as the client default.** Keep `clientAuthMethods` limited to `client_secret_post`.
-- [x] **Step 2: Set DCR defaults to `authorization_code`, optional `refresh_token`, and response type `code`; check each client again before showing Omnia consent and before accepting its token.** Only the configured ChatGPT callback and `client_secret_post` pass. Authorization code remains PKCE protected.
+- [x] **Step 2: Set DCR defaults to `authorization_code`, optional `refresh_token`, and response type `code`; check each client again before showing Omnia consent and before accepting its token.** Only the configured ChatGPT callback and `client_secret_post` pass. Dynamic clients receive only `tasks:read` and `balancetes:read`; the static client remains compatible with its existing scopes. Authorization code remains PKCE protected.
 - [x] **Step 3: Add the `/reg` request path to the issuer allowlist and Vercel rewrite without changing the static client configuration.
-- [x] **Step 4: Run the OAuth test after each change; the final run passes all 28 MCP server tests, including DCR rate limits, bounded pending-client retention, authorized-client renewal, and refresh-token grant checks.
+- [x] **Step 4: Run the OAuth test after each change; the final run passes all 28 MCP server tests, including DCR read-only grants, rate limits, bounded pending-client retention, authorized-client renewal, and refresh-token grant checks.
 
 ### Task 3: Document the connection recovery and verify production
 
@@ -58,7 +58,7 @@
 - Produces: operator instructions for creating a replacement ChatGPT connector using DCR and a verified production token exchange.
 
 - [x] **Step 1: Document DCR behavior and the callback check at authorization/token time; keep the read-only first-grant guidance.
-- [x] **Step 2: Build and run the requested OAuth regression tests.** `npm run type-check:mcp`, `npm run build:mcp`, and `npm run test:mcp` pass; 28 tests pass. Registration is limited to 100 per hour, pending clients expire after seven days, authorized clients renew for one year, and auth-code-only clients do not receive unusable refresh tokens.
+- [x] **Step 2: Build and run the requested OAuth regression tests.** `npm run type-check:mcp`, `npm run build:mcp`, and `npm run test:mcp` pass; 28 tests pass. Dynamic grants are read-only, registration is limited to 100 per hour, pending clients expire after seven days, authorized clients renew for one year, and auth-code-only clients do not receive unusable refresh tokens.
 - [ ] **Step 3: Deploy the source to `omnia-mcp-chatgpt`, then verify the production discovery document and the allowed/rejected client flows.
 - [ ] **Step 4: Create a replacement ChatGPT app without static OAuth credentials, install it, complete the read-only consent, and verify an authenticated read-only MCP call.
 - [ ] **Step 5: Confirm Grokbot remains available with its existing key-authenticated endpoint and report the connector IDs and remaining status without revealing secrets.
