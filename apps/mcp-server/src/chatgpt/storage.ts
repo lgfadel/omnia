@@ -1,8 +1,10 @@
 import { createHash, randomBytes } from 'node:crypto'
-import type { Adapter, AdapterPayload } from 'oidc-provider'
+import type { Adapter, AdapterFactory, AdapterPayload } from 'oidc-provider'
 import type { Pool } from 'pg'
 
 const table = 'omnia_chatgpt_private.oauth_model'
+const registrationLimit = 100
+const pendingClientTtlSeconds = 7*24*60*60
 const digest = (value: string) => createHash('sha256').update(value).digest('hex')
 
 export function postgresAdapter(pool: Pool) {
@@ -24,7 +26,7 @@ export function postgresAdapter(pool: Pool) {
     }
   }
 
-  return (model: string): Adapter => {
+  const factory: AdapterFactory = (model: string): Adapter => {
     async function findWhere(column: 'id' | 'uid' | 'userCode', value: string) {
       const match = column === 'id' ? 'id' : `data->>'${column}'`
       const result = await pool.query<{data: AdapterPayload}>(
@@ -35,11 +37,12 @@ export function postgresAdapter(pool: Pool) {
     }
 
     return {
-      async upsert(id, payload, expiresIn = 3600) {
+      async upsert(id, payload, expiresIn) {
+        const ttl = expiresIn ?? (model === 'Client' ? pendingClientTtlSeconds : 3600)
         await pool.query(
           `INSERT INTO ${table}(model,id,data,expires_at) VALUES($1,$2,$3,now()+$4*interval '1 second')
            ON CONFLICT(model,id) DO UPDATE SET data=excluded.data, expires_at=excluded.expires_at`,
-          [model,digest(id),payload,expiresIn],
+          [model,digest(id),payload,ttl],
         )
         await expireRecords()
       },
@@ -62,6 +65,31 @@ export function postgresAdapter(pool: Pool) {
       },
     }
   }
+
+  return Object.assign(factory,{
+    async allowRegistration() {
+      const result = await pool.query(
+        `INSERT INTO ${table} AS existing(model,id,data,expires_at)
+         VALUES('DcrRegistrationLimit',$1,jsonb_build_object('count',1),now()+interval '1 hour')
+         ON CONFLICT(model,id) DO UPDATE SET
+           data=jsonb_build_object('count',CASE WHEN existing.expires_at<=now() THEN 1 ELSE (existing.data->>'count')::integer+1 END),
+           expires_at=CASE WHEN existing.expires_at<=now() THEN now()+interval '1 hour' ELSE existing.expires_at END
+         WHERE existing.expires_at<=now() OR (existing.data->>'count')::integer < $2
+         RETURNING 1`,
+        [digest('chatgpt-dcr-global'),registrationLimit],
+      )
+      await expireRecords()
+      return result.rows.length===1
+    },
+    async retainClient(clientId:string) {
+      await pool.query(
+        `UPDATE ${table} SET expires_at=now()+interval '365 days'
+         WHERE model='Client' AND id=$1 AND expires_at>now()
+           AND expires_at<now()+interval '335 days'`,
+        [digest(clientId)],
+      )
+    },
+  })
 }
 
 export type LoginDecision = {accountId:string; scopes:string[]; approved:boolean}

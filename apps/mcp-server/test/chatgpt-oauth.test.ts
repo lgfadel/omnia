@@ -24,7 +24,9 @@ function local(server:Server) {
 }
 
 function stores() {
-  const adapter:AdapterFactory = () => {
+  const retainedClients=new Set<string>()
+  let registrationsAllowed=true
+  const factory:AdapterFactory = (model:string) => {
     const values=new Map<string,AdapterPayload>()
     const findBy=(key:'uid'|'userCode',value:string)=>[...values.values()].find(payload=>payload[key]===value)
     return {
@@ -41,6 +43,10 @@ function stores() {
       async revokeByGrantId(id){for(const [key,value] of values) if(value.grantId===id) values.delete(key)},
     }
   }
+  const adapter=Object.assign(factory,{
+    async allowRegistration(){return registrationsAllowed},
+    async retainClient(clientId:string){retainedClients.add(clientId)},
+  })
   const pending=new Map<string,{uid:string;requested:string[];decision?:LoginDecision;proof?:string}>()
   const flows:LoginFlows = {
     async start(uid,requested){const id=secret();pending.set(id,{uid,requested});return id},
@@ -48,8 +54,28 @@ function stores() {
     async complete(id,decision){const flow=pending.get(id);if(flow&&!flow.decision){flow.decision=decision;flow.proof=secret();return {uid:flow.uid,proof:flow.proof}}},
     async take(id,uid,proof){const flow=pending.get(id);if(flow?.uid===uid&&flow.proof===proof&&flow.decision){pending.delete(id);return flow.decision}},
   }
-  return {adapter,flows}
+  return {adapter,flows,retainedClients,setRegistrationsAllowed:(allowed:boolean)=>{registrationsAllowed=allowed}}
 }
+
+test('Postgres OAuth adapter bounds DCR registrations and retains authorized clients',async()=>{
+  const queries:{sql:string;values?:unknown[]}[]=[]
+  const pool={
+    async query(sql:string,values?:unknown[]){queries.push({sql,values});return {rows:[],rowCount:0}},
+  } as unknown as Pool
+  const adapter=postgresAdapter(pool)
+  await adapter('Client').upsert('registered-client',{clientId:'registered-client'} as AdapterPayload)
+  await adapter('AccessToken').upsert('ephemeral-token',{jti:'ephemeral-token'} as AdapterPayload)
+
+  assert.equal(queries[0]?.values?.[3],7*24*60*60)
+  assert.match(queries[0]?.sql ?? '',/now\(\)\+\$4\*interval '1 second'/)
+  assert.equal(queries[2]?.values?.[3],3600)
+
+  assert.equal(await adapter.allowRegistration(),false)
+  assert.match(queries[3]?.sql ?? '',/existing\.data->>'count'/)
+  assert.equal(queries[3]?.values?.[1],100)
+  await adapter.retainClient('authorized-client')
+  assert.match(queries[4]?.sql ?? '',/interval '365 days'/)
+})
 
 test('ChatGPT OAuth negotiates PKCE, scopes, tools, refresh and revocation over HTTP', async t=>{
   const key=secret(), bridgeKey=secret(), clientSecret=secret(), clientId='chatgpt-test'
@@ -113,7 +139,8 @@ test('ChatGPT OAuth negotiates PKCE, scopes, tools, refresh and revocation over 
     ? new Pool({host:'127.0.0.1',port:55432,user:'postgres',password:'omnia_tasks_test_only',database:'postgres'})
     : undefined
   if (pool) t.after(()=>pool.end())
-  const {adapter,flows}=pool ? {adapter:postgresAdapter(pool),flows:postgresLoginFlows(pool)} : stores()
+  const localStores=pool ? undefined : stores()
+  const {adapter,flows}=pool ? {adapter:postgresAdapter(pool),flows:postgresLoginFlows(pool)} : localStores!
   const oauth=createChatgptOAuthHandler({
     issuer,omniaOrigin:apiOrigin,clientId,clientSecret,redirectUri:callback,bridgeKey,
     delegationKey:key,cookieKeys:[secret()],jwks:{keys:[privateKey.export({format:'jwk'}) as never]},local:true,
@@ -138,11 +165,23 @@ test('ChatGPT OAuth negotiates PKCE, scopes, tools, refresh and revocation over 
   assert.deepEqual(dynamicClient.response_types,['code'])
   assert.equal(dynamicClient.token_endpoint_auth_method,'client_secret_post')
   assert.ok(dynamicClient.client_id && dynamicClient.client_secret)
+  if(localStores) {
+    localStores.setRegistrationsAllowed(false)
+    const rateLimitedRegistration=await register(callback)
+    assert.equal(rateLimitedRegistration.status,429)
+    localStores.setRegistrationsAllowed(true)
+  }
   const incompatibleGrantRegistration=await fetch(discovery.registration_endpoint,{
     method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({redirect_uris:[callback],grant_types:['authorization_code','client_credentials'],response_types:['code'],token_endpoint_auth_method:'client_secret_post'}),
   })
   const incompatibleGrantClient=incompatibleGrantRegistration.status===201 ? await incompatibleGrantRegistration.json() : undefined
+  const authCodeOnlyRegistration=await fetch(discovery.registration_endpoint,{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({redirect_uris:[callback],grant_types:['authorization_code'],response_types:['code'],token_endpoint_auth_method:'client_secret_post'}),
+  })
+  assert.equal(authCodeOnlyRegistration.status,201)
+  const authCodeOnlyClient=await authCodeOnlyRegistration.json()
   const verifier=secret()
   const authorize=new URL(discovery.authorization_endpoint)
   authorize.search=new URLSearchParams({
@@ -252,12 +291,20 @@ test('ChatGPT OAuth negotiates PKCE, scopes, tools, refresh and revocation over 
   const dynamicTokens=await dynamicTokensResponse.json()
   assert.equal(dynamicTokensResponse.status,200,JSON.stringify(dynamicTokens.error))
   assert.ok(dynamicTokens.access_token && dynamicTokens.refresh_token)
+  assert.ok(localStores?.retainedClients.has(dynamicClient.client_id))
   const dynamicMcp=new Client({name:'oauth-dcr-test',version:'1.0'})
   await dynamicMcp.connect(new StreamableHTTPClientTransport(new URL(issuer+'/mcp'),{
     requestInit:{headers:{Authorization:'Bearer '+dynamicTokens.access_token}},
   }))
   t.after(()=>dynamicMcp.close())
   assert.equal((await dynamicMcp.listTools()).tools.length,18)
+
+  const codeOnlyCode=await authorizeCode(accountId,authCodeOnlyClient.client_id)
+  const codeOnlyTokenResponse=await tokenRequest({...codeRequest,code:codeOnlyCode},authCodeOnlyClient)
+  const codeOnlyTokens=await codeOnlyTokenResponse.json()
+  assert.equal(codeOnlyTokenResponse.status,200,JSON.stringify(codeOnlyTokens.error))
+  assert.ok(codeOnlyTokens.access_token)
+  assert.equal(codeOnlyTokens.refresh_token,undefined)
 
   const fixedLegacy=createOmniaMcpHandler({apiBaseUrl:apiOrigin,exchangeSecret:'legacy',allowedHosts:['127.0.0.1'],allowedOrigins:[],allowInsecureLocalhost:true})
   const legacyUrl=await local(fixedLegacy)

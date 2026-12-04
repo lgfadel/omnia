@@ -60,7 +60,12 @@ function authorizedBridge(header:string|undefined, key:string) {
   return supplied && timingSafeEqual(Buffer.from(supplied),Buffer.from(key))
 }
 
-export function createChatgptOAuthHandler(config:OAuthConfig, adapter:NonNullable<Configuration['adapter']>, flows:LoginFlows) {
+type ChatgptOAuthAdapter = NonNullable<Configuration['adapter']> & {
+  allowRegistration?:()=>Promise<boolean>
+  retainClient?:(clientId:string)=>Promise<void>
+}
+
+export function createChatgptOAuthHandler(config:OAuthConfig, adapter:ChatgptOAuthAdapter, flows:LoginFlows) {
   const resource = config.issuer + '/mcp'
   const issuerUrl = new URL(config.issuer)
   const sessionCookie = config.local ? 'omnia-oauth-session' : '__Host-omnia-oauth-session'
@@ -95,7 +100,8 @@ export function createChatgptOAuthHandler(config:OAuthConfig, adapter:NonNullabl
     ttl:{AccessToken:600, AuthorizationCode:90, IdToken:600, Interaction:600, Session:28800, Grant:2592000, RefreshToken:2592000},
     // The Omnia consent screen explicitly authorizes a lasting connection for a valid ChatGPT client.
     issueRefreshToken:(_ctx,client)=>client.redirectUris?.length===1
-      && client.redirectUris?.[0]===config.redirectUri && client.clientAuthMethod==='client_secret_post',
+      && client.redirectUris?.[0]===config.redirectUri && client.clientAuthMethod==='client_secret_post'
+      && client.grantTypeAllowed('refresh_token'),
     expiresWithSession:()=>false,
     rotateRefreshToken:()=>true,
     renderError(ctx) {
@@ -127,7 +133,8 @@ export function createChatgptOAuthHandler(config:OAuthConfig, adapter:NonNullabl
       if (!token || !token.exp || typeof token.aud !== 'string' || !token.clientId || !token.grantId
           || !await provider.Grant.find(token.grantId)) return
       const client=await provider.Client.find(token.clientId)
-      if (!allowedChatgptClient(client)) return
+      if (!client || !allowedChatgptClient(client)) return
+      await adapter.retainClient?.(client.clientId)
       return {accountId:token.accountId,clientId:token.clientId,audience:token.aud,
         scopes:[...token.scopes],expiresAt:token.exp}
     },
@@ -204,15 +211,22 @@ export function createChatgptOAuthHandler(config:OAuthConfig, adapter:NonNullabl
         if (declined.length) grant.rejectResourceScope(resource,declined)
         const oidcScopes = String(interaction.params.scope ?? '').split(' ').filter(scope=>scope==='openid'||scope==='offline_access')
         grant.addOIDCScope(oidcScopes)
+        const grantId=await grant.save()
+        await adapter.retainClient?.(client.clientId)
         res.setHeader('Referrer-Policy','no-referrer')
         return await provider.interactionFinished(req,res,{
-          login:{accountId:decision.accountId,remember:false}, consent:{grantId:await grant.save()},
+          login:{accountId:decision.accountId,remember:false}, consent:{grantId},
         },{mergeWithLastSubmission:false})
       }
 
       if (url.pathname === '/.well-known/oauth-authorization-server' && req.method === 'GET') {
         req.url = '/.well-known/openid-configuration'
         return oauth(req,res)
+      }
+      if (url.pathname==='/reg' && req.method==='POST' && adapter.allowRegistration
+          && !await adapter.allowRegistration()) {
+        res.setHeader('Retry-After','3600')
+        return send(res,429,{error:'registration_rate_limited'})
       }
       if (redirectAllowedPaths.has(url.pathname) || /^\/auth\/[^/]+$/.test(url.pathname)) {
         res.setHeader('Referrer-Policy','no-referrer')
