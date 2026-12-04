@@ -168,7 +168,13 @@ async function consent(request:Request, submit:boolean) {
       flow:flow.data,decision:{accountId:user.id,scopes:approved?scopes:[],approved},
     },completedSchema)
     if (!completed) return html('<h1>Solicitação expirada</h1><p>Reinicie a conexão pelo ChatGPT.</p>',400)
-    return redirect(settings.issuer+'/interaction/'+completed.uid+'/finish?flow='+flow.data+'&proof='+completed.proof)
+    const finishUrl = new URL(`/interaction/${completed.uid}/finish`, settings.issuer)
+    finishUrl.searchParams.set('flow', flow.data)
+    finishUrl.searchParams.set('proof', completed.proof)
+    // Chrome applies form-action to the redirects of a form submission.
+    // A link starts a separate navigation to the OAuth issuer.
+    const heading = approved ? 'Acesso autorizado' : 'Acesso recusado'
+    return html(`<h1>${heading}</h1><p><a href="${escapeHtml(finishUrl.href)}">Voltar ao ChatGPT</a></p>`)
   } catch {
     return html('<h1>Integração indisponível</h1><p>Tente novamente pelo ChatGPT.</p>',503)
   }

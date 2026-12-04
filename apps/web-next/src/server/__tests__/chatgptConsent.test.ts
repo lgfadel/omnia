@@ -43,8 +43,11 @@ it('displays the verified account and consents only to the displayed authorized 
   const snapshot=html.match(/name="consent" value="([^"]+)"/)?.[1]
   expect(snapshot).toBeTruthy()
   const response=await approve(snapshot!)
-  expect(response.status).toBe(303)
-  expect(response.headers.get('Location')).toContain(issuer+'/interaction/')
+  expect(response.status).toBe(200)
+  expect(response.headers.get('Content-Security-Policy')).toContain("form-action 'self'")
+  expect(response.headers.get('Referrer-Policy')).toBe('no-referrer')
+  const continuation = `${issuer}/interaction/${'x'.repeat(24)}/finish?flow=${flow}&amp;proof=${'b'.repeat(43)}`
+  expect(await response.text()).toContain(`<a href="${continuation}">Voltar ao ChatGPT</a>`)
   expect(mocks.fetch.mock.calls.at(-1)?.[1].body).toEqual(JSON.stringify({
     flow,decision:{accountId:user.id,scopes:['tasks:read'],approved:true},
   }))
