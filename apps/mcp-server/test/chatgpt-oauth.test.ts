@@ -219,7 +219,8 @@ test('ChatGPT OAuth negotiates PKCE, scopes, tools, refresh and revocation over 
     return response
   }
   async function authorizeCode(omniaAccountId=accountId, oauthClientId=clientId, redirectUri=callback) {
-    const consentScopes=oauthClientId===clientId ? scopes : ['tasks:read','balancetes:read']
+    const consentScopes=oauthClientId===clientId ? scopes : scopes.filter(scope=>
+      ['tasks:read','tasks:create','tasks:update','tasks:comment','balancetes:read','balancetes:write'].includes(scope))
     const clientAuthorize=new URL(discovery.authorization_endpoint)
     clientAuthorize.search=new URLSearchParams({
       response_type:'code',client_id:oauthClientId,redirect_uri:redirectUri,state:'test-state',
@@ -300,7 +301,11 @@ test('ChatGPT OAuth negotiates PKCE, scopes, tools, refresh and revocation over 
   const dynamicTokens=await dynamicTokensResponse.json()
   assert.equal(dynamicTokensResponse.status,200,JSON.stringify(dynamicTokens.error))
   assert.ok(dynamicTokens.access_token && dynamicTokens.refresh_token)
-  assert.deepEqual(dynamicTokens.scope?.split(' ').sort(),['balancetes:read','tasks:read'])
+  assert.deepEqual(dynamicTokens.scope?.split(' ').sort(),[
+    'balancetes:read','balancetes:write','tasks:comment','tasks:create','tasks:read','tasks:update',
+  ])
+  assert.ok(!dynamicTokens.scope?.includes('tasks:delete'))
+  assert.ok(!dynamicTokens.scope?.includes('balancetes:delete'))
   assert.ok(localStores?.retainedClients.has(dynamicClient.client_id))
   const dynamicMcp=new Client({name:'oauth-dcr-test',version:'1.0'})
   await dynamicMcp.connect(new StreamableHTTPClientTransport(new URL(issuer+'/mcp'),{
@@ -308,7 +313,6 @@ test('ChatGPT OAuth negotiates PKCE, scopes, tools, refresh and revocation over 
   }))
   t.after(()=>dynamicMcp.close())
   assert.equal((await dynamicMcp.listTools()).tools.length,18)
-  assert.equal((await dynamicMcp.callTool({name:'create_task',arguments:{title:'Must be denied',idempotencyKey:'read-only-first-grant'}})).isError,true)
 
   const codeOnlyCode=await authorizeCode(accountId,authCodeOnlyClient.client_id)
   const codeOnlyTokenResponse=await tokenRequest({...codeRequest,code:codeOnlyCode},authCodeOnlyClient)

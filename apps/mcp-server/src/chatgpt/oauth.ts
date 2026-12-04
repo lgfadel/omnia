@@ -24,6 +24,7 @@ export type OAuthConfig = {
 const flowSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/)
 const uidSchema = z.string().regex(/^[A-Za-z0-9_-]{16,128}$/)
 const scopeSchema = z.enum(scopes)
+const dcrScopes = new Set(['tasks:read','tasks:create','tasks:update','tasks:comment','balancetes:read','balancetes:write'])
 const identitySchema = z.object({accountId:z.uuid(),scopes:z.array(scopeSchema).min(1).max(scopes.length)})
 const bridgeBody = z.object({
   flow:flowSchema,
@@ -194,7 +195,7 @@ export function createChatgptOAuthHandler(config:OAuthConfig, adapter:ChatgptOAu
         if (!path[2]) {
           const consentScopes = client.clientId===config.clientId
             ? requested
-            : requested.filter(scope=>scope==='tasks:read'||scope==='balancetes:read')
+            : requested.filter(scope=>dcrScopes.has(scope))
           const flow = await flows.start(interaction.uid,consentScopes)
           return redirect(res,config.omniaOrigin + '/api/mcp-chatgpt/consent?flow=' + flow)
         }
