@@ -44,6 +44,8 @@ For an independent Vercel project, set **Root Directory** to `apps/mcp-server`, 
 
 The public endpoint for a Grok Team Bot custom MCP connection is `https://<your-mcp-host>/mcp`. Configure the bearer key in the connector's Authorization header, never in the URL or chat. The [Grok Bot documentation](https://docs.x.ai/grok-bot/team-bots) describes remote HTTPS custom MCP connections. A shared Team Bot connector configured with one person's key acts with that key owner's permissions for every user of the bot. For personal identity, use a personal bot or per-user connector/key configuration supported by the target account; verify its authorization-header behavior before production use. This server does not implement OAuth or map a bot user to an Omnia user.
 
+The ChatGPT OAuth gateway uses the same tool catalog and a separate Vercel project. See [Omnia no ChatGPT](../../docs/integrations/chatgpt-mcp.md) for configuration.
+
 ## Network and size limits
 
 Only the fixed API origin and its fixed task, comment, status, assignee, condominium, and balancete resource routes can be called; redirects are rejected. Outbound requests time out after 5 seconds, including response-body reads. MCP request bodies are limited to 64 KiB, API JSON response bodies to 512 KiB, and rendered tool output to 256 KiB. A legitimate wide list can hit either response limit; lower `limit` or narrow filters and retry. HTTP exchange occurs for initialize, tool discovery, and every tool call, so a revoked key is rejected on the next request. Public unknown paths return 404 before authentication or exchange.

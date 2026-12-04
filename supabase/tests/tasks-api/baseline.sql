@@ -1,5 +1,6 @@
 -- Sanitized production-equivalent fixture. Local isolated database only.
 DROP SCHEMA IF EXISTS tasks_api_private CASCADE;
+DROP SCHEMA IF EXISTS omnia_chatgpt_private CASCADE;
 DROP SCHEMA IF EXISTS public CASCADE;
 CREATE SCHEMA public AUTHORIZATION postgres;
 CREATE SCHEMA IF NOT EXISTS auth;

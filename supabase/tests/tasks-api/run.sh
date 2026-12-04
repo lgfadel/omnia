@@ -20,6 +20,7 @@ if [[ "${1:-}" != '--baseline-only' ]]; then
   docker exec -i "$container" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261013120000_tasks_api_delete.sql >/dev/null
   docker exec -i "$container" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261013150000_credentials_update_scopes.sql >/dev/null
   docker exec -i "$container" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261104120000_tasks_api_balancetes.sql >/dev/null
+  docker exec -i "$container" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20261203175851_chatgpt_mcp_oauth.sql >/dev/null
 fi
 docker exec -i "$container" psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < supabase/tests/tasks-api/regression.sql
 if [[ "${1:-}" != '--baseline-only' ]]; then
@@ -32,6 +33,7 @@ if [[ "${1:-}" != '--baseline-only' ]]; then
   docker exec -i "$container" psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < supabase/tests/tasks-api/delete-regression.sql
   docker exec -i "$container" psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < supabase/tests/tasks-api/credential-scopes-regression.sql
   docker exec -i "$container" psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < supabase/tests/tasks-api/balancetes-regression.sql
+  docker exec -i "$container" psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < supabase/tests/tasks-api/chatgpt-oauth-regression.sql
   mkdir -p .context/tasks-api-mcp
   docker exec -i "$container" psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 <<'SQL'
 DELETE FROM tasks_api_private.rate_limits WHERE actor_id='10000000-0000-0000-0000-000000000001';
