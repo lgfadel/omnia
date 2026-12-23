@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { FileUp, Loader2, AlertTriangle, CheckCircle2, FileText, ExternalLink } from 'lucide-react'
+import { FileUp, Loader2, CheckCircle2, FileText, ExternalLink } from 'lucide-react'
 import {
   Dialog,
   DialogContent,
@@ -55,7 +55,7 @@ function getStatusTone(status: ProtocolImportItemResult['status']) {
 }
 
 function isManualResolutionStatus(status: ProtocolImportItemResult['status']) {
-  return ['not_found', 'protocol_not_found', 'multiple_matches'].includes(status)
+  return ['not_found', 'protocol_not_found', 'multiple_matches', 'error'].includes(status)
 }
 
 function isSuccessfulStatus(status: ProtocolImportItemResult['status']) {
@@ -142,7 +142,7 @@ export function ProtocolImportDialog({
       await onImportSuccess?.()
       toast({
         title: 'Lote processado',
-        description: `${imported.batch.matchedCount} página(s) anexada(s), ${imported.batch.pendingCount} pendente(s).`,
+        description: `${imported.batch.matchedCount} página(s) anexada(s), ${imported.batch.pendingCount} pendente(s), ${imported.batch.failedCount} com falha.`,
       })
     } catch (error) {
       toast({
@@ -162,20 +162,22 @@ export function ProtocolImportDialog({
     try {
       setResolvingItemId(item.id)
       const resolved = await balanceteProtocolImportsRepo.resolveItem(result.batch.id, item.id, balanceteId)
-      setResult((current) =>
-        current
-          ? {
-              ...current,
-              batch: {
-                ...current.batch,
-                matchedCount: current.items.filter((entry) => isSuccessfulStatus(entry.status)).length + (isSuccessfulStatus(item.status) ? 0 : 1),
-                pendingCount: current.items.filter((entry) => isManualResolutionStatus(entry.status)).length - 1,
-                failedCount: current.batch.failedCount,
-              },
-              items: current.items.map((entry) => (entry.id === item.id ? resolved : entry)),
-            }
-          : current
-      )
+      setResult((current) => {
+        if (!current) return current
+        const items = current.items.map((entry) => (entry.id === item.id ? resolved : entry))
+        const matchedCount = items.filter((entry) => isSuccessfulStatus(entry.status)).length
+        const failedCount = items.filter((entry) => entry.status === 'error').length
+        return {
+          ...current,
+          batch: {
+            ...current.batch,
+            matchedCount,
+            pendingCount: items.length - matchedCount - failedCount,
+            failedCount,
+          },
+          items,
+        }
+      })
       await onImportSuccess?.()
       toast({
         title: 'Página resolvida',
@@ -393,12 +395,7 @@ export function ProtocolImportDialog({
                               <p>Balancetes anexados: {attachedBalanceteLabels.join(', ')}.</p>
                             ) : null}
                           </div>
-                        ) : (
-                          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                            <AlertTriangle className="w-4 h-4 text-amber-600" />
-                            Esta página exige conferência manual antes de ser anexada.
-                          </div>
-                        )}
+                        ) : null}
                       </div>
                     )
                   })}

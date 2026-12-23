@@ -40,8 +40,11 @@ export type ProtocolImportBatchResult = {
 }
 
 const MAX_PDF_SIZE_BYTES = 20 * 1024 * 1024
-const DEFAULT_OPENAI_MODEL = process.env.OPENAI_PROTOCOL_IMPORT_MODEL || 'gpt-5-mini'
+const DEFAULT_OPENAI_MODEL = process.env.OPENAI_PROTOCOL_IMPORT_MODEL || 'gpt-6-luna'
+const OPENAI_REASONING_EFFORT = 'xhigh'
 const OPENAI_API_URL = 'https://api.openai.com/v1/responses'
+const OCR_FAILURE_MESSAGE =
+  'Não foi possível ler esta página automaticamente. Selecione o balancete de destino para anexá-la manualmente.'
 const OCR_PROMPT = [
   'Analise este PDF de uma pagina.',
   'Encontre o numero do protocolo Omnia visivel no documento.',
@@ -241,6 +244,7 @@ async function detectProtocolNumber(pagePdfBytes: Uint8Array, fileName: string):
     },
     body: JSON.stringify({
       model: DEFAULT_OPENAI_MODEL,
+      reasoning: { effort: OPENAI_REASONING_EFFORT },
       input: [
         {
           role: 'user',
@@ -267,6 +271,22 @@ async function detectProtocolNumber(pagePdfBytes: Uint8Array, fileName: string):
 
   const payload = await response.json()
   return parseProtocolImportModelOutput(extractOpenAiOutputText(payload))
+}
+
+export async function detectProtocolPage(pageBytes: Uint8Array, pageNumber: number) {
+  try {
+    const detection = await detectProtocolNumber(pageBytes, `page-${pageNumber}.pdf`)
+    return { pageNumber, pageBytes, detection, errorMessage: null as string | null }
+  } catch (error) {
+    // O detalhe técnico fica no log do servidor; o usuário recebe uma mensagem acionável.
+    console.error('[protocol-import] OCR failed', { pageNumber, model: DEFAULT_OPENAI_MODEL, error })
+    return {
+      pageNumber,
+      pageBytes,
+      detection: { found: false, confidence: 'low' as const, protocolNumber: null },
+      errorMessage: OCR_FAILURE_MESSAGE,
+    }
+  }
 }
 
 async function uploadPdfToBucket(params: {
@@ -442,24 +462,7 @@ export async function importProtocolPdfBatch(params: {
   }
 
   const detections = await Promise.all(
-    pages.map(async (pageBytes, index) => {
-      const pageNumber = index + 1
-      try {
-        const detection = await detectProtocolNumber(pageBytes, `page-${pageNumber}.pdf`)
-        return { pageNumber, pageBytes, detection, errorMessage: null as string | null }
-      } catch (error) {
-        return {
-          pageNumber,
-          pageBytes,
-          detection: {
-            found: false,
-            confidence: 'low' as const,
-            protocolNumber: null,
-          },
-          errorMessage: error instanceof Error ? error.message : 'Unexpected OCR error',
-        }
-      }
-    })
+    pages.map((pageBytes, index) => detectProtocolPage(pageBytes, index + 1))
   )
 
   const uniqueProtocolNumbers = Array.from(

@@ -65,4 +65,27 @@ describe('ProtocolImportDialog', () => {
       expect(screen.queryByText('Processando importação')).not.toBeInTheDocument()
     })
   })
+
+  it('oferece resolução manual e não anuncia sucesso quando há página com erro', async () => {
+    mockImportBatch.mockResolvedValueOnce({
+      batch: { id: 'batch-1', originalFilename: 'p.pdf', totalPages: 1, matchedCount: 0, pendingCount: 0, failedCount: 1 },
+      items: [
+        {
+          id: 'item-1', pageNumber: 1, status: 'error', detectedProtocolNumber: null, confidence: 'low',
+          protocoloId: null, balanceteId: null, attachedBalanceteIds: [], candidateBalanceteIds: [],
+          pageFileUrl: null, errorMessage: 'Não foi possível ler esta página automaticamente.',
+        },
+      ],
+    })
+
+    render(<ProtocolImportDialog open onOpenChange={vi.fn()} balancetes={[]} protocolos={[]} />)
+    fireEvent.change(screen.getByLabelText('PDF multipágina'), {
+      target: { files: [new File(['pdf'], 'p.pdf', { type: 'application/pdf' })] },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Importar PDF' }))
+
+    expect(await screen.findByText('Erro no processamento')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Resolver página' })).toBeInTheDocument()
+    expect(screen.queryByText('Todas as páginas do lote foram anexadas ou resolvidas.')).not.toBeInTheDocument()
+  })
 })
