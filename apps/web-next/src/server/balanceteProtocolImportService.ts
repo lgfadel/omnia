@@ -41,7 +41,7 @@ export type ProtocolImportBatchResult = {
 
 const MAX_PDF_SIZE_BYTES = 20 * 1024 * 1024
 const DEFAULT_OPENAI_MODEL = process.env.OPENAI_PROTOCOL_IMPORT_MODEL || 'gpt-6-luna'
-const OPENAI_REASONING_EFFORT = 'xhigh'
+const OPENAI_REASONING_EFFORT = 'medium'
 const OPENAI_API_URL = 'https://api.openai.com/v1/responses'
 const OCR_FAILURE_MESSAGE =
   'Não foi possível ler esta página automaticamente. Selecione o balancete de destino para anexá-la manualmente.'

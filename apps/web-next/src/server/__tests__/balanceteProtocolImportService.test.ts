@@ -13,7 +13,7 @@ describe('detectProtocolPage', () => {
     vi.restoreAllMocks()
   })
 
-  it('usa o gpt-6-luna em xhigh por padrão e devolve o protocolo detectado', async () => {
+  it('usa o gpt-6-luna em medium por padrão e devolve o protocolo detectado', async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       Response.json({ output_text: '{"found":true,"protocol_number":347,"confidence":"high"}' })
     )
@@ -24,7 +24,7 @@ describe('detectProtocolPage', () => {
 
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({
       model: 'gpt-6-luna',
-      reasoning: { effort: 'xhigh' },
+      reasoning: { effort: 'medium' },
     })
     expect(result.detection.protocolNumber).toBe(347)
     expect(result.errorMessage).toBeNull()
