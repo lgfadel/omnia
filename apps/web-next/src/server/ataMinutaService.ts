@@ -10,6 +10,7 @@ import {
   type MinutaDocumentInput,
 } from '@/lib/ataMinuta'
 import type { AtaMinutaReasoningEffort } from '@/data/types'
+import { supportsMinutaEffort } from '@/lib/ataMinutaModels'
 import { parseSseBlock, splitSseBlocks } from '@/lib/openaiResponsesStream'
 import { getMinutaDocumentsTotalSize, getMinutaDocumentsValidationError, MINUTA_DOCUMENT_AI_MAX_SIZE_BYTES, MINUTA_DOCUMENT_PROXY_MAX_SIZE_BYTES } from '@/lib/ataMinutaDocuments'
 import { splitMinutaPdf, startMinutaPdfAnalysis, readMinutaPdfAnalysis, extractMinutaPdfEvidence, minutaPdfPartLabel, PdfAnalysisFailedError } from './ataMinutaPdfAnalysis'
@@ -215,6 +216,9 @@ export async function updateMinutaSettings(
   const user = await currentUser(authHeader)
   assertAdmin(user)
   if (!input.model.trim()) throw new Error('Informe o id do modelo.')
+  if (!supportsMinutaEffort(input.model.trim(), input.reasoningEffort)) {
+    throw new Error('Selecione pelo menos o esforço de raciocínio baixo para este modelo.')
+  }
   if (!input.systemPrompt.trim()) throw new Error('Informe o prompt do secretário.')
   const { data, error } = await admin()
     .from('omnia_ata_minuta_settings')

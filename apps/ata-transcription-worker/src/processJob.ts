@@ -99,7 +99,7 @@ export async function processJob(
     // A interface fica minutos sem novidade durante um bloco longo; publicar a
     // etapa e a contagem de blocos é o que diferencia "trabalhando" de "travado".
     await supabase.from('omnia_ata_transcription_jobs')
-      .update({ stage: 'splitting', processed_chunks: 0, total_chunks: null })
+      .update({ stage: 'splitting', model: TRANSCRIPTION_MODEL, processed_chunks: 0, total_chunks: null })
       .eq('id', job.id)
     const { data: fileRows, error: fileError } = await supabase
       .from('omnia_ata_transcription_files')

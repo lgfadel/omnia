@@ -12,18 +12,9 @@ import { Textarea } from '@/components/ui/textarea'
 import { supabase } from '@/integrations/supabase/client'
 import { useToast } from '@/hooks/use-toast'
 import type { AtaMinutaReasoningEffort } from '@/data/types'
+import { minutaModels, supportsMinutaEffort } from '@/lib/ataMinutaModels'
 
 type Settings = { model: string; reasoning_effort: AtaMinutaReasoningEffort; system_prompt: string }
-
-// A família de modelos usada nesta feature — cada um é um id de API real, não um
-// apelido. Se a OpenAI liberar um novo irmão, ele entra aqui; até lá, "Testar modelo"
-// continua sendo a rede de segurança contra id errado.
-const modelOptions: { value: string; label: string }[] = [
-  { value: 'gpt-5.6-sol', label: 'Sol' },
-  { value: 'gpt-5.6-terra', label: 'Terra' },
-  { value: 'gpt-5.6-luna', label: 'Luna' },
-  { value: 'gpt-6-luna', label: 'GPT-6 Luna' },
-]
 
 const reasoningEffortLabels: Record<AtaMinutaReasoningEffort, string> = {
   none: 'Nenhum',
@@ -100,16 +91,20 @@ export default function ConfigAtasPage() {
             <div className="space-y-2">
               <Label>Modelo (OpenAI)</Label>
               <div className="flex gap-2">
-                <Select value={model} onValueChange={(value) => { setModel(value); setVerification(null) }}>
+                <Select value={model} onValueChange={(value) => {
+                  setModel(value)
+                  if (!supportsMinutaEffort(value, reasoningEffort)) setReasoningEffort('low')
+                  setVerification(null)
+                }}>
                   <SelectTrigger className="max-w-xs"><SelectValue placeholder="Selecione um modelo" /></SelectTrigger>
                   <SelectContent>
                     {/* Se o valor salvo não estiver na lista conhecida (config antiga, id
                         digitado direto no banco), ele aparece do mesmo jeito — nunca
                         escondido pela troca de input livre para dropdown. */}
-                    {!modelOptions.some((option) => option.value === model) && model && (
+                    {!minutaModels.some((option) => option.value === model) && model && (
                       <SelectItem value={model}>{model}</SelectItem>
                     )}
-                    {modelOptions.map((option) => (
+                    {minutaModels.map((option) => (
                       <SelectItem key={option.value} value={option.value}>{option.label} — {option.value}</SelectItem>
                     ))}
                   </SelectContent>
@@ -132,7 +127,9 @@ export default function ConfigAtasPage() {
                 <SelectTrigger className="max-w-xs"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {(Object.keys(reasoningEffortLabels) as AtaMinutaReasoningEffort[]).map((effort) => (
-                    <SelectItem key={effort} value={effort}>{reasoningEffortLabels[effort]}</SelectItem>
+                    <SelectItem key={effort} value={effort} disabled={!supportsMinutaEffort(model, effort)}>
+                      {reasoningEffortLabels[effort]}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>

@@ -34,6 +34,9 @@ it('processes mixed sources in position order, preserves boundary repeats and gl
   expect(mocks.duration.mock.calls.map(c => c[0])).toEqual(['z.wav', 'a.mp4', 'm.webm'])
   expect(mocks.extract.mock.calls.map(c => c[0])).toEqual(['z.wav', 'a.mp4', 'm.webm'])
   expect(h.provider.mock.calls).toHaveLength(3)
+  const model = process.env.TRANSCRIPTION_MODEL?.trim() || 'gpt-transcribe'
+  expect(h.updates).toContainEqual(expect.objectContaining({ stage: 'splitting', model }))
+  expect(h.provider.mock.calls[0][0].model).toBe(model)
   expect((h.provider.mock.calls[1] as any)[0].prompt).toContain('Continuação de:')
   expect(h.updates.filter(u => u.processed_chunks > 0).map(u => u.processed_chunks)).toEqual([1, 2, 3])
   expect(h.transcripts[0].raw_text).toBe(Array(3).fill('A mesma frase completa repetida.').join('\n\n'))
