@@ -12,6 +12,9 @@ export function getTasksApiConfig():TasksApiConfig {
     writeEnabled:process.env.OMNIA_INTEGRATIONS_WRITE_ENABLED==='true',
     isVercel:process.env.VERCEL==='1',
     exchangeSecret:process.env.OMNIA_MCP_EXCHANGE_SECRET,
+    chatgptEnabled:process.env.OMNIA_CHATGPT_MCP_ENABLED==='true',
+    chatgptIssuer:process.env.OMNIA_CHATGPT_ISSUER,
+    chatgptDelegationKey:process.env.OMNIA_CHATGPT_DELEGATION_KEY,
   }
 }
 const ATTACHMENTS_BUCKET='attachments'
@@ -53,7 +56,7 @@ export const tasksApiHandler=createTasksApiHandler({
   },
   dispatch:async args=>{
     const client=createClient(required('NEXT_PUBLIC_SUPABASE_URL'),required('SUPABASE_SERVICE_ROLE_KEY'),authOptions)
-    const {data,error}=await client.rpc('tasks_api_dispatch',args)
+    const {data,error}=await client.rpc(args.p_chatgpt_scopes ? 'tasks_api_dispatch_chatgpt' : 'tasks_api_dispatch',args)
     if(error)throw new Error('Task API persistence unavailable')
     if(!data || typeof data!=='object')throw new Error('Invalid task API response')
     return data as DispatchResult

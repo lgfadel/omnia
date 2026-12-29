@@ -1,0 +1,39 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run build && mkdir -p public && printf 'User-agent: *\\nDisallow: /\\n' > public/robots.txt",
+  "rewrites": [
+    {
+      "source": "/mcp",
+      "destination": "/api/chatgpt"
+    },
+    {
+      "source": "/.well-known/:path*",
+      "destination": "/api/chatgpt"
+    },
+    {
+      "source": "/auth/:path*",
+      "destination": "/api/chatgpt"
+    },
+    {
+      "source": "/token/:path*",
+      "destination": "/api/chatgpt"
+    },
+    {
+      "source": "/reg",
+      "destination": "/api/chatgpt"
+    },
+    {
+      "source": "/jwks",
+      "destination": "/api/chatgpt"
+    },
+    {
+      "source": "/interaction/:path*",
+      "destination": "/api/chatgpt"
+    },
+    {
+      "source": "/bridge/:path*",
+      "destination": "/api/chatgpt"
+    }
+  ]
+}

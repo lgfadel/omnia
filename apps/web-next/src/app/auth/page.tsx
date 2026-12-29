@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
+import { authDestination } from '@/lib/authDestination'
 import { useAuth } from '@/components/auth/AuthProvider'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -22,17 +23,21 @@ export default function Auth() {
   
   const { signIn, resetPassword, user } = useAuth()
   const router = useRouter()
-  const destination = () => {
-    const next = new URLSearchParams(window.location.search).get('next')
-    return next && /^\/notificacoes\/[0-9a-f-]{36}$/i.test(next) ? next : '/'
-  }
+  const continueAfterLogin = useCallback(() => {
+    const target = authDestination(new URLSearchParams(window.location.search).get('next'))
+    if (target.startsWith('/api/')) {
+      window.location.assign(target)
+    } else {
+      router.push(target)
+    }
+  }, [router])
 
   // Redirect if already authenticated
   useEffect(() => {
     if (user) {
-      router.push(destination())
+      continueAfterLogin()
     }
-  }, [user, router])
+  }, [user, continueAfterLogin])
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -50,7 +55,7 @@ export default function Auth() {
         setError(error.message)
       }
     } else {
-      router.push(destination())
+      continueAfterLogin()
     }
     
     setLoading(false)

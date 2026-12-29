@@ -1,19 +1,23 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import { z } from 'zod'
+import { jwtVerify } from 'jose'
 import {
   balanceteListQuerySchema, balancetePatchSchema, balanceteSchema, balanceteUpsertResultSchema, balanceteUpsertSchema, condominiumListQuerySchema, condominiumSummarySchema,
   commentCreateSchema, commentListQuerySchema, commentSchema, commentUpdateSchema, credentialCreateSchema, credentialSchema, credentialUpdateSchema, mcpCapabilitySchema, mcpExchangeSchema,
   taskAssigneeQuerySchema, taskCreateSchema, taskCursorSchema, taskEtag, taskListQuerySchema,
-  taskPatchSchema, taskSchema, taskStatusSchema, taskTagQuerySchema, taskTagSchema, taskUpdatedAtFromEtag, taskUserRefSchema,
+  taskPatchSchema, taskScopeSchema, taskSchema, taskStatusSchema, taskTagQuerySchema, taskTagSchema, taskUpdatedAtFromEtag, taskUserRefSchema,
 } from '@/lib/tasksApiContracts'
 
 export type TaskOperation = 'tasks.list'|'tasks.get'|'tasks.create'|'tasks.update'|'tasks.delete'|'comments.list'|'comments.create'|'comments.update'|'comments.delete'|'statuses.list'|'tags.list'|'assignees.list'|'condominiums.list'|'balancetes.list'|'balancetes.get'|'balancetes.upsert'|'balancetes.update'|'balancetes.delete'|'credentials.list'|'credentials.create'|'credentials.update'|'credentials.revoke'|'mcp.exchange'
 export type DispatchArgs = {
   p_operation:TaskOperation; p_payload:Record<string, unknown>; p_auth_user_id:string|null;
   p_token_digest:string|null; p_idempotency_key:string|null; p_request_id:string;
+  p_chatgpt_scopes?:string[];
 }
 export type DispatchResult = {status:number;data?:unknown;error?:{code:string;message:string};removedFiles?:unknown}
-export type TasksApiConfig = {readEnabled:boolean;writeEnabled:boolean;exchangeSecret?:string;isVercel?:boolean}
+export type TasksApiConfig = {readEnabled:boolean;writeEnabled:boolean;exchangeSecret?:string;isVercel?:boolean;
+  chatgptEnabled?:boolean;chatgptIssuer?:string;chatgptDelegationKey?:string;
+}
 export type TasksApiDependencies = {
   verifyBrowser:(token:string)=>Promise<string|null>;
   dispatch:(args:DispatchArgs)=>Promise<DispatchResult>;
@@ -59,6 +63,31 @@ function tokenAudience(token:string):'api'|'mcp'|'capability'|'browser' {
   if (!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token)) fail('INVALID_AUTH')
   return 'browser'
 }
+const chatgptPrefix = 'omnia_chatgpt_'
+const delegatedAudience = 'urn:omnia:api:chatgpt-mcp'
+const delegatedScopes = z.array(taskScopeSchema).min(1).max(8)
+const writeScopes:Partial<Record<TaskOperation, z.infer<typeof taskScopeSchema>>> = {
+  'tasks.create':'tasks:create', 'tasks.update':'tasks:update', 'tasks.delete':'tasks:delete',
+  'comments.create':'tasks:comment', 'comments.update':'tasks:comment', 'comments.delete':'tasks:comment',
+  'balancetes.upsert':'balancetes:write', 'balancetes.update':'balancetes:write', 'balancetes.delete':'balancetes:delete',
+}
+function resourceScope(operation:TaskOperation) {
+  return writeScopes[operation] ?? (operation.startsWith('balancetes.') || operation === 'condominiums.list' ? 'balancetes:read' : 'tasks:read')
+}
+
+async function verifyChatgpt(token:string, config:TasksApiConfig) {
+  const key=config.chatgptDelegationKey
+  if (!config.chatgptEnabled || !config.chatgptIssuer || !key || !/^[A-Za-z0-9_-]{43}$/.test(key)) fail('INVALID_AUTH')
+  try {
+    const {payload}=await jwtVerify(token.slice(chatgptPrefix.length),{kty:'oct',k:key},{
+      algorithms:['HS256'], typ:'omnia-chatgpt+jwt', issuer:config.chatgptIssuer,
+      audience:delegatedAudience, maxTokenAge:30, requiredClaims:['sub','exp','iat'],
+    })
+    if(payload.aud!==delegatedAudience || typeof payload.exp!=='number' || typeof payload.iat!=='number' || payload.exp>payload.iat+30) fail('INVALID_AUTH')
+    return {id:z.string().uuid().parse(payload.sub),scopes:delegatedScopes.parse(payload.scopes)}
+  } catch {return fail('INVALID_AUTH')}
+}
+
 function query(request:Request) {
   const params=new URL(request.url).searchParams
   const result:Record<string,string>={}
@@ -146,6 +175,7 @@ export function createTasksApiHandler(deps:TasksApiDependencies) {
       const isManagement=operation.startsWith('credentials.')
       let authUserId:string|null=null,tokenDigest:string|null=null,rawToken:string|undefined
       let integration=false
+      let chatgptScopes:string[]|undefined
       const params=query(request)
       let payload:Record<string,unknown>={}
       let idempotencyKey:string|null=null
@@ -160,14 +190,20 @@ export function createTasksApiHandler(deps:TasksApiDependencies) {
         tokenDigest=digest(body.mcpKey);rawToken=generateToken(TASK_TOKEN_PREFIXES.capability)
         payload={sessionDigest:digest(rawToken)}
       }else{
-        const audience=tokenAudience(token)
+        const audience=token.startsWith(chatgptPrefix)?'chatgpt':tokenAudience(token)
         integration=audience!=='browser'
         if(audience==='mcp' || (integration && isManagement))fail('INVALID_AUDIENCE')
         if(integration){
           const config=deps.config()
-          const write=operation==='tasks.create'||operation==='tasks.update'||operation==='tasks.delete'||operation==='comments.create'||operation==='comments.update'||operation==='comments.delete'||operation==='balancetes.upsert'||operation==='balancetes.update'||operation==='balancetes.delete'
-          if(write ? !config.writeEnabled : !config.readEnabled)fail('INTEGRATIONS_DISABLED')
-          tokenDigest=digest(token)
+          const delegated=audience==='chatgpt' ? await verifyChatgpt(token,config) : undefined
+          if(writeScopes[operation] ? !config.writeEnabled : !config.readEnabled)fail('INTEGRATIONS_DISABLED')
+          if(delegated){
+            if(!delegated.scopes.includes(resourceScope(operation)))fail('INSUFFICIENT_SCOPE')
+            authUserId=delegated.id
+            chatgptScopes=delegated.scopes
+          } else {
+            tokenDigest=digest(token)
+          }
         }else{
           authUserId=await deps.verifyBrowser(token)
           if(!authUserId || !z.string().uuid().safeParse(authUserId).success)fail('INVALID_AUTH')
@@ -224,7 +260,7 @@ export function createTasksApiHandler(deps:TasksApiDependencies) {
           }
         }
       }
-      const result=await deps.dispatch({p_operation:operation,p_payload:payload,p_auth_user_id:authUserId,p_token_digest:tokenDigest,p_idempotency_key:idempotencyKey,p_request_id:requestId})
+      const result=await deps.dispatch({p_operation:operation,p_payload:payload,p_auth_user_id:authUserId,p_token_digest:tokenDigest,p_idempotency_key:idempotencyKey,p_request_id:requestId,...(chatgptScopes?{p_chatgpt_scopes:chatgptScopes}:{})})
       if(result.error){
         if(!errors[result.error.code] || errors[result.error.code].status!==result.status)fail('INTERNAL_ERROR')
         fail(result.error.code)
