@@ -31,7 +31,7 @@ afterEach(()=>{vi.unstubAllEnvs();vi.unstubAllGlobals()})
 
 function approve(snapshot:string,origin=omnia){
   return POST(new Request(url,{method:'POST',headers:{origin,'content-type':'application/x-www-form-urlencoded'},
-    body:new URLSearchParams({decision:'approve',consent:snapshot})}))
+    body:new URLSearchParams({decision:'approve',consent:snapshot}).toString()}))
 }
 
 it('displays the verified account and consents only to the displayed authorized scopes',async()=>{
